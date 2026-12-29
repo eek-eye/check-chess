@@ -644,7 +644,7 @@ Third-party components (kept here to meet their license terms):
 <p class="ntitle">Educational use only</p>
 <p>Check is provided for personal learning and practice. It is not a competitive platform and is not affiliated with, endorsed by, or connected to Chess.com, Lichess, or the Stockfish project.</p>
 <p><b>Use the engine responsibly.</b> Stockfish analysis and AI-generated explanations are study aids and may be inaccurate. Do not use this tool, or any engine assistance, during live or rated games on any platform. Doing so violates fair-play rules and may result in account penalties.</p>
-<p>Games, progress and settings are stored in this browser. If you sign in with Google, they are also saved to your account so they follow you to other devices. “Explain with Claude” sends that move’s position to Claude to write the explanation.</p>
+<p>Games, progress and settings are stored in this browser. If you sign in with Google, they are also saved to your account so they follow you to other devices. “Explain with Check” sends that move’s position to Claude, an AI made by Anthropic, to write the explanation.</p>
 <p>By using this site, you agree to the <a class="tlink" href="https://claude.ai/artifact/3nSkQfGgA83ESFRJDEr9jx" target="_blank" rel="noopener">Terms of Use</a>.</p>
 </footer>
 <div id="ghost" class="pz"></div>
@@ -2157,7 +2157,7 @@ const rv=review;if(!rv)return;
 const ex=explainPly(rv,k);if(!ex)return;
 rv.claude[k]={text:"",busy:true};render();
 let sample=null;try{sample=window.claude&&window.claude.use?await window.claude.use("sample"):null;}catch(e){sample=null;}
-if(!sample){rv.claude[k]={text:"Claude explanations work when this page is opened on claude.ai.",busy:false,err:true};render();return;}
+if(!sample){rv.claude[k]={text:"Explanations work when this page is opened on claude.ai.",busy:false,err:true};render();return;}
 const s=rv.states[k],a=rv.res[k],b=rv.res[k+1];
 const prompt=`You are a friendly chess coach. Explain one move from a game to a casual player in 3 to 4 short sentences of plain text (no markdown, no lists). Say what the best move does (its idea, threat or tactic) and why the move that was played is worse. Use only the facts below; do not invent other moves.
 Position before the move (FEN): ${fenOf(s,k)}
@@ -2220,8 +2220,8 @@ else{
 const [nm,sym,c]=CLS[ex.cl.c];
 h+=`<div class="exhead"><b>${num}${dots} ${esc(ex.played)}</b><span class="badge" style="background:${c}">${sym} ${nm}</span></div><p>${esc(ex.text)}</p>`;
 const cl=rv.claude[k];
-if(cl)h+=`<div class="claude${cl.err?" err":""}">${cl.busy&&!cl.text?'<span class="spin"></span> Claude is thinking…':esc(cl.text)}</div>`;
-if(!cl||(!cl.busy&&cl.err))h+=`<button id="askClaude" class="small">Explain with Claude</button>`;
+if(cl)h+=`<div class="claude${cl.err?" err":""}">${cl.busy&&!cl.text?'<span class="spin"></span> Check is thinking…':esc(cl.text)}</div>`;
+if(!cl||(!cl.busy&&cl.err))h+=`<button id="askClaude" class="small">Explain with Check</button>`;
 }
 h+=`</div>`;
 }else h+=`<div class="explain"><p class="opnote">Pick a move below, or use the left and right arrow keys, to see what Stockfish thinks.</p></div>`;

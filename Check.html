@@ -805,7 +805,7 @@ body.d3 #board3d.fadeout{opacity:0;transition:opacity .26s ease}
 </div>
 <!--
 Third-party components (kept here to meet their license terms):
-- Stockfish 10 chess engine (stockfish.js) — GNU GPL v3
+- Stockfish 19 chess engine (stockfish.js by Nathan Rugg / Chess.com; Stockfish 10 as a fallback) — GNU GPL v3
 - "cburnett" chess piece artwork by Colin M.L. Burnett — GNU GPL v2 or later
 - Lichess opening database (opening names and lines) — CC0 public domain
 -->
@@ -13305,7 +13305,10 @@ $("navPlay").disabled=n<1||!!train;if(train){["navFirst","navPrev","navNext","na
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 // ---- Stockfish ----
+// Stockfish 19 (stockfish.js lite, single-threaded WASM, ~1.7 MB), from jsDelivr then unpkg. Falls back to Stockfish 10 if WebAssembly or both downloads fail.
+const SF19=["https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single","https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single"];
 const SF_URL="https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js";
+let engName="Stockfish 19",engTry=typeof WebAssembly==="object"?0:SF19.length;if(engTry)engName="Stockfish 10";
 let eng=null,engReady=false,engFailed=false,thinking=false,token=0,readyRes,readyRej;
 const engReadyP=new Promise((res,rej)=>{readyRes=res;readyRej=rej;});engReadyP.catch(()=>{});
 let pending=null,chain=Promise.resolve();
@@ -13315,14 +13318,18 @@ const cr=(s.cr.wK?"K":"")+(s.cr.wQ?"Q":"")+(s.cr.bK?"k":"")+(s.cr.bQ?"q":"")||"-
 return `${placement(s)} ${s.turn} ${cr} ${s.ep>=0?sqName(s.ep):"-"} ${s.half} ${Math.floor(ply/2)+1}`;
 }
 function engFail(){if(engFailed)return;engFailed=true;thinking=false;readyRej(new Error("load"));if(pending){const p=pending;pending=null;p.res(null);}render();}
+function engFallback(){if(engReady||engFailed)return;try{eng&&eng.terminate();}catch(e){}eng=null;if(engTry<SF19.length){engTry++;if(engTry>=SF19.length)engName="Stockfish 10";startEngine();render();}else engFail();}
 function startEngine(){
 if(eng||engFailed)return;
-try{eng=new Worker(URL.createObjectURL(new Blob([`try{importScripts("${SF_URL}");}catch(e){postMessage("LOADFAIL");}`],{type:"text/javascript"})));}
-catch(e){engFail();return;}
-eng.onerror=engFail;
+const v19=engTry<SF19.length,base=v19?SF19[engTry]:"";
+const src=`try{importScripts("${v19?base+".js":SF_URL}");}catch(e){postMessage("LOADFAIL");}`;
+try{eng=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"}))+(v19?"#"+encodeURIComponent(base+".wasm"):""));}
+catch(e){engFallback();return;}
+eng.onerror=()=>engFallback();
+const myTry=engTry;if(v19)setTimeout(()=>{if(!engReady&&engTry===myTry)engFallback();},15000);
 eng.onmessage=e=>{
 const line=String(e.data);
-if(line==="LOADFAIL"){engFail();return;}
+if(line==="LOADFAIL"){engFallback();return;}
 if(line==="uciok"){eng.postMessage("setoption name Skill Level value 20");eng.postMessage("isready");}
 else if(line==="readyok"){if(!engReady){engReady=true;readyRes();render();maybeBot();}}
 else if(line.startsWith("info")&&pending){
@@ -13332,7 +13339,7 @@ if(m&&pv&&!/ multipv [2-9]/.test(line)&&!/(upperbound|lowerbound)/.test(line))pe
 else if(line.startsWith("bestmove")&&pending){const p=pending;pending=null;p.res({best:line.split(" ")[1],...p.info});}
 };
 eng.postMessage("uci");
-setTimeout(()=>{if(!engReady)engFail();},25000);
+{const t0=engTry;setTimeout(()=>{if(!engReady&&engTry===t0&&t0>=SF19.length)engFail();},40000);}
 }
 // analyzer(fen, ms) -> Promise<{best, kind, v, pv}|null>; requests run one at a time
 let analyzer=(fen,ms)=>{startEngine();return engReadyP.then(()=>{
@@ -14352,7 +14359,7 @@ function playerName(c){
 if(train)return c===train.side?"You":"Trainer";
 if(study)return c==="w"?"White":"Black";
 if(curNames)return curNames[c];
-if(vsBot())return c===human()?"You":"Stockfish 10 · max";
+if(vsBot())return c===human()?"You":engName+" · max";
 return c==="w"?"White":"Black";
 }
 let clearBoardArm=null;

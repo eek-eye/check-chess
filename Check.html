@@ -15194,6 +15194,10 @@ const say=t=>{msg.textContent=t;msg.classList.toggle("hidden",!t);};
 const FB="https://www.gstatic.com/firebasejs/10.12.2/";
 const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
 let auth=null,db=null,uid=null,timer=null,pulling=false;
+const authListeners=[];
+const online=!!(cfg&&cfg.apiKey&&web);
+window.CHECK_AUTH={online,ready:!online,user:null,signIn,on(fn){authListeners.push(fn);if(this.ready)fn(this.user);}};
+function emitAuth(u){window.CHECK_AUTH.user=u||null;window.CHECK_AUTH.ready=true;authListeners.slice().forEach(fn=>{try{fn(u||null);}catch(e){}});}
 const raw=Storage.prototype.setItem;
 try{Storage.prototype.setItem=function(k,v){raw.call(this,k,v);if(uid&&!pulling&&this===localStorage&&SYNC.includes(k))push();};}catch(e){}
 const get=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return localStorage.getItem(k);}};
@@ -15219,12 +15223,11 @@ $("gOut").onclick=()=>auth.signOut();
 }
 async function start(){
 if(auth)return true;
-if(!cfg||!cfg.apiKey){say("Google sign-in isn't set up yet. The site owner needs to add a Firebase config to firebase-config.js.");return false;}
-if(!web){say("Google sign-in works when the site is opened from a web address (http or https), not from a file on your computer.");return false;}
+if(!cfg||!cfg.apiKey||!web){say("To sign in with Google, open the online panel at https://check-chess.pages.dev/play.html. Your license key still works here.");return false;}
 try{await load(FB+"firebase-app-compat.js");await Promise.all([load(FB+"firebase-auth-compat.js"),load(FB+"firebase-firestore-compat.js")]);}
-catch(e){say("Couldn't load Google sign-in. Check your internet connection.");return false;}
+catch(e){say("Couldn't load Google sign-in. Check your internet connection.");emitAuth(null);return false;}
 firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
-auth.onAuthStateChanged(async u=>{uid=null;showUser(u);if(!u)return;say("Loading your saved games…");
+auth.onAuthStateChanged(async u=>{uid=null;showUser(u);emitAuth(u);if(!u)return;say("Loading your saved games…");
 try{const d=await db.collection("users").doc(u.uid).get();pulling=true;if(d.exists&&d.data().data)merge(d.data().data);pulling=false;uid=u.uid;push();redraw();say("");}
 catch(e){pulling=false;uid=u.uid;say("Signed in, but couldn't load your saved games. New games will still be saved.");}});
 return true;}
@@ -15257,10 +15260,18 @@ st.textContent=`#lock{position:fixed;inset:0;z-index:9999;background:#0e0e0f;col
 #lock input{width:100%;box-sizing:border-box;font:600 16px ui-monospace,Consolas,monospace;padding:12px;background:#1b1a17;border:1px solid #3c3a37;color:#f3f1ea;border-radius:6px}
 #lock .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}#lock button,#lock a.b{min-height:46px;padding:0 18px;border-radius:6px;font:700 16px Inter,system-ui,sans-serif;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 #lock .go{background:#81b64c;color:#fff}#lock a.b{background:#3c3a37;color:#e8e6e3}#lock .lkm{min-height:1.5em;margin-top:12px;font-size:14px}#lock .bad{color:#f87171}#lock .ok{color:#86efac}
-#lock .small{font-size:13px;color:#8b8987;margin-top:18px}`;
+#lock .small{font-size:13px;color:#8b8987;margin-top:18px}
+#lock .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;background:#fff;color:#1f1f1f;border:0;border-radius:6px;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;margin:4px 0 14px}
+#lock .gbtn:hover{background:#f1f1f1}#lock .gbtn:disabled{opacity:.6;cursor:default}
+#lock .or{display:flex;align-items:center;gap:10px;color:#8b8987;font-size:13px;margin:0 0 12px}
+#lock .or:before,#lock .or:after{content:"";flex:1;height:1px;background:#3c3a37}
+#lock .lkm a{color:#7cbcff}#lock .offlineNote{font-size:14px;color:#bab9b7;margin:0 0 14px}#lock .offlineNote a{color:#7cbcff}`;
 document.head.appendChild(st);
 const ov=document.createElement("div");ov.id="lock";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Activate Check");
-ov.innerHTML=`<div class="lb"><h2>Activate Check</h2><p>Paste the license key you got after starting your free trial.</p>
+const googleOnline=!!(window.CHECK_AUTH&&window.CHECK_AUTH.online);
+const GICO='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+ov.innerHTML=`<div class="lb"><h2>Activate Check</h2><p>${googleOnline?"Sign in with the Google account you used to buy Check, or paste your license key.":"Paste the license key you got after starting your free trial."}</p>
+${googleOnline?`<button class="gbtn" id="lkGoogle" type="button">${GICO}Sign in with Google</button><div class="or">or paste your license key</div>`:`<p class="offlineNote">To unlock with your Google account, open <a href="https://check-chess.pages.dev/play.html">https://check-chess.pages.dev/play.html</a> and sign in there. Your license key still works in this downloaded file.</p>`}
 <input id="lkKey" placeholder="CHK-..." spellcheck="false" autocomplete="off" aria-label="License key">
 <div class="row"><button class="go" id="lkGo">Activate</button>${CHECK_BUY?`<a class="b" href="${CHECK_BUY}" target="_blank" rel="noopener">Start 7-day free trial</a>`:""}</div>
 <div class="lkm" id="lkMsg" aria-live="polite"></div>
@@ -15279,13 +15290,61 @@ if(r.ok){put({key,ok:true,at:Date.now(),status:r.status});hide();return true;}
 put({key,ok:false,at:Date.now(),status:r.status});show();
 say(r.status==="invalid_key"?"That key isn't right. Check that you copied all of it.":r.status==="canceled"||r.status==="none"?"This subscription has ended. Start a new one to keep using Check.":r.status==="past_due"||r.status==="unpaid"?"Your last payment didn't go through. Update your card in Manage subscription.":"This subscription isn't active.","bad");return false;}
 catch(e){const s=get();if(s.ok&&Date.now()-s.at<7*DAY){hide();return true;}show();say("Couldn't reach the license server. Check your internet connection and try again.","bad");return false;}}
-ov.addEventListener("click",e=>{if(e.target.id==="lkGo")activate($("lkKey").value);
+function showNoSub(email,status){
+const m=document.getElementById("lkMsg");if(!m)return;
+m.className="lkm bad";m.textContent="";
+const t=document.createElement("span");
+t.textContent=(email?"You're signed in as "+email+". ":"You're signed in. ")+(status&&status!=="none"?"This Google account's Check subscription isn't active.":"This Google account doesn't have an active Check subscription.");
+m.appendChild(t);m.appendChild(document.createElement("br"));
+const a=document.createElement("a");a.href="https://check-chess.pages.dev/";a.textContent="Go to the Check website to start your free trial";
+m.appendChild(a);
+}
+async function unlockWithGoogle(u,silent){
+if(!u||!googleOnline)return false;
+if(!silent)say("Checking your Google account…");
+try{
+const tok=await u.getIdToken();
+const res=await fetch(CHECK_API.replace(/\/$/,"")+"/account",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:tok})});
+if(res.status===401){show();say("Please sign in with Google again.","bad");return false;}
+if(!res.ok)throw new Error("http");
+const a=await res.json();
+if(a.ok&&a.key){put({key:a.key,ok:true,at:Date.now(),status:a.status,via:"google",uid:u.uid});hide();return true;}
+const prev=get();
+if(prev.ok&&prev.key&&prev.via!=="google"){return activate(prev.key,true);}
+if(prev.via==="google")put({key:prev.key||"",ok:false,at:Date.now(),status:a.status,via:"google",uid:u.uid});
+show();showNoSub(a.email||u.email||"",a.status);return false;
+}catch(e){
+const prev=get();
+if(prev.ok&&Date.now()-prev.at<7*DAY){hide();return true;}
+show();say("Couldn't reach the license server. Check your internet connection and try again.","bad");return false;
+}}
+ov.addEventListener("click",e=>{
+const g=e.target.closest&&e.target.closest("#lkGoogle");
+if(g){const b=document.getElementById("lkGoogle");if(b)b.disabled=true;
+const done=()=>{if(b)b.disabled=false;};
+const u=window.CHECK_AUTH&&window.CHECK_AUTH.user;
+if(u)unlockWithGoogle(u,false).finally(done);
+else if(window.CHECK_AUTH)Promise.resolve(window.CHECK_AUTH.signIn()).finally(done);
+else done();
+return;}
+if(e.target.id==="lkGo")activate($("lkKey").value);
 if(e.target.id==="lkPortal"){e.preventDefault();const k=($("lkKey").value||get().key||"").trim();if(!k){say("Paste your license key first.","bad");return;}window.open(CHECK_API.replace(/\/$/,"")+"/portal?key="+encodeURIComponent(k),"_blank","noopener");}});
 ov.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lkKey")activate(e.target.value);});
 const s=get();
 if(s.ok&&s.key&&Date.now()-s.at<3*DAY){activate(s.key,true);}   // recently confirmed: open now, re-check quietly
 else{show();if(s.key)activate(s.key,true);}
-setInterval(()=>{const k=get().key;if(k)activate(k,true);},6*36e5);  // re-check every 6 hours
+if(window.CHECK_AUTH&&googleOnline){
+window.CHECK_AUTH.on(u=>{
+if(u)unlockWithGoogle(u,true);
+else{const cur=get();if(cur.ok&&cur.key)activate(cur.key,true);}
+});
+}
+setInterval(()=>{
+const u=window.CHECK_AUTH&&window.CHECK_AUTH.user;
+const k=get().key;
+if(u&&googleOnline)unlockWithGoogle(u,true);
+else if(k)activate(k,true);
+},6*36e5);  // re-check every 6 hours
 })();
 let lastLearn="open";function learnMode(m){lastLearn=m;for(const [k,id] of [["open","secOpen"],["mg","secMg"],["eg","secEg"],["trap","secTrap"]]){const el=$(id);if(!el)continue;if(el.parentNode&&el.parentNode.id==="lpEmbed")continue;el.classList.toggle("hidden",k!==m);}}
 // ---- Learn pages (openings / middlegame / endgame / traps) ----

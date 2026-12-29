@@ -266,9 +266,10 @@ if(!a.ok){open(`<h3 id="aT">${a.status==="none"?"Start your trial":"Subscription
 $("aBuy").onclick=e=>{e.preventDefault();checkout();};}
 else{const until=a.trial_end?new Date(a.trial_end*1000).toLocaleDateString(undefined,{month:"long",day:"numeric"}):"";
 open(`<span class="pill">${a.status==="trialing"?"Free trial"+(until?" until "+esc(until):""):"Active · $4.99 a month"}</span><h3 id="aT">${fresh?"You're in!":"Your account"}</h3><p>Signed in as <b>${esc(user.email)}</b>.</p>
-<p>1. Download the panel. 2. Open Check.html. 3. Paste your license key when it asks.</p>
+<p>Open your panel while signed in with this Google account. You can also download Check and use your license key.</p>
 <div class="key" id="aKey">${esc(a.key||"")}</div><div class="row"><button class="lnk" id="aCopy">Copy license key</button></div>
-<a class="btn" href="Check.html" download id="aDl">Download Check</a>
+<a class="btn" href="play.html" id="aOpen">Open my panel</a>
+<div class="row"><a class="lnk" href="Check.html" download id="aDl">Download Check</a></div>
 <div class="row"><button class="lnk" id="aPortal">Manage or cancel subscription</button><button class="lnk" id="aOut">Sign out</button></div>`);
 $("aCopy").onclick=()=>navigator.clipboard.writeText(a.key||"").then(()=>$("aCopy").textContent="Copied");
 $("aPortal").onclick=async()=>{try{const tok=await user.getIdToken();const r=await (await fetch(CHECK_API+"/portal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:tok})})).json();if(r.url)location.href=r.url;}catch(e){}};}

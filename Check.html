@@ -660,7 +660,7 @@ body.d3 #board3d{display:block}
 .c3d-reset{position:absolute;right:10px;bottom:10px;z-index:4;min-height:28px;padding:0 10px;border-radius:6px;border:1px solid #ffffff22;background:rgba(28,27,25,.78);backdrop-filter:blur(6px);color:#d8d6d0;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;opacity:.75;transition:opacity .15s,background .15s}
 .c3d-reset:hover{opacity:1;background:rgba(40,39,36,.92);color:#fff}
 .c3d-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:8px;background:#2a2926;border:1px solid #ffffff22;color:#f3efe6;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 10px 28px #0009}
-.c3d-hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;padding:8px 14px;border-radius:8px;background:rgba(20,20,18,.85);border:1px solid #ffffff22;color:#f3efe6;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .6s}.c3d-hint.out{opacity:0}
+.c3d-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;box-sizing:border-box;width:max-content;max-width:calc(100% - 20px);padding:8px 12px;border-radius:8px;background:rgba(20,20,18,.88);border:1px solid #ffffff22;color:#f3efe6;font:600 13px/1.4 Inter,system-ui,sans-serif;white-space:normal;overflow-wrap:break-word;text-align:center;pointer-events:none;transition:opacity .6s}.c3d-hint.out{opacity:0}
 
 /* account for the left sidebar (168px) and the eval bar */
 @media(min-width:900px) and (max-width:979px){:root{--w:min(calc(100vw - 168px - 60px),calc(100svh - 200px),700px)}}
@@ -668,6 +668,23 @@ body.d3 #board3d{display:block}
 .layout{justify-content:safe center}
 @media(min-width:900px){.layout{padding-left:34px;box-sizing:border-box}}
 @media(max-width:899px){:root{--w:min(calc(100vw - 56px),calc(100svh - 190px),680px)}.layout{padding-left:30px;box-sizing:border-box}}
+
+/* Stack the game panel on medium-width desktop screens to keep the board large */
+@media(min-width:980px) and (max-width:1179px){
+:root{--w:min(calc(100vw - 168px - 100px),calc(100svh - 200px),700px)}
+.layout{flex-direction:column;align-items:center}
+.panel{width:var(--w);margin-top:14px;max-height:none;min-height:0}
+.pane{max-height:60svh}
+.top{justify-content:flex-start;gap:20px}
+.top #status{margin-left:0;text-align:left}
+}
+@media(max-width:360px){
+.snav{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1fr);width:100%;max-width:100%;box-sizing:border-box;padding:6px 4px;gap:2px}
+.snav-grp{min-width:0}
+.snav .ptab.snav-i{width:100%;min-width:0;box-sizing:border-box;justify-content:center;gap:4px;padding:0 3px;font-size:13px;white-space:nowrap}
+.snav .ptab.snav-i svg{width:18px;height:18px}
+.layout{padding-left:24px;padding-right:0}
+}
 
 body.dimx #board{display:grid!important}
 body.dimx #board3d{display:block!important;position:absolute;left:0;top:0;z-index:3}
@@ -15368,6 +15385,7 @@ const p=S.b[i];return !!(p&&col(p)===S.turn);
 function sync3D(){if(c3d&&dimMode==="3d")c3d.sync(getDisplayedState());}
 {const _r3=render;render=function(){const o=_r3.apply(this,arguments);try{sync3D();}catch(e){}return o;};}
 {const DK="checkDim";
+ let hintPointer="";window.addEventListener("pointerdown",e=>{hintPointer=e.pointerType||"";},{capture:true,passive:true});
 let dimBusy=false,camPose=null;
 const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 let ctlLim=null;function freeCtl(){const c=c3d.controls;if(!ctlLim)ctlLim={minP:c.minPolarAngle,maxP:c.maxPolarAngle,minD:c.minDistance,maxD:c.maxDistance,damp:c.enableDamping};c.minPolarAngle=0;c.maxPolarAngle=Math.PI;c.minDistance=0;c.maxDistance=Infinity;c.enableDamping=false;}
@@ -15396,7 +15414,7 @@ const home=camPose||c3d.camera.position.clone();
 if(anim){freeCtl();const P=c3d.camera.position,O=overheadOf(home);P.set(O.x,O.y,O.z);c3d.camera.lookAt(c3d.controls.target);c3d.controls.update();
 const b3=$("board3d");b3.classList.add("fadein");requestAnimationFrame(()=>requestAnimationFrame(()=>b3.classList.add("on")));
 setTimeout(()=>camAnim(home,1300,()=>{dimBusy=false;document.body.classList.remove("dimx");b3.classList.remove("fadein","on");}),260);}
-try{if(!localStorage.getItem("checkHint3d")){localStorage.setItem("checkHint3d","1");const h=document.createElement("div");h.className="c3d-hint";h.textContent="Left-click to move pieces · Hold right-click and drag to turn the board";$("board3d").appendChild(h);setTimeout(()=>h.classList.add("out"),5200);setTimeout(()=>h.remove(),6000);}}catch(e){}
+try{if(!localStorage.getItem("checkHint3d")){localStorage.setItem("checkHint3d","1");const h=document.createElement("div");h.className="c3d-hint";const coarse=!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);const touch=hintPointer==="touch"||(coarse&&hintPointer!=="mouse");h.textContent=touch?"Drag to turn the board · pinch to zoom · tap a piece, then a square":"Left-drag to rotate · scroll or pinch to zoom · click a piece, then a square to move";$("board3d").appendChild(h);setTimeout(()=>h.classList.add("out"),5200);setTimeout(()=>h.remove(),6000);}}catch(e){}
 }else{
 const finish=()=>{dimMode="2d";document.body.classList.remove("d3","dimx");$("board3d").classList.remove("fadein","on","fadeout");if(c3d)c3d.stop();dimBusy=false;};
 setDimBtns("2d");

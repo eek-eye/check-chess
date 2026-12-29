@@ -855,7 +855,8 @@ Third-party components (kept here to meet their license terms):
 <div class="mrow"><button id="msgNew">New game</button><button id="msgRematch">Home</button></div>
 <button id="msgFx" class="mlink hidden">Replay checkmate</button>
 </div></div>
-<script>// Chess opening data (Lichess opening database, CC0). Loaded with a <script> tag so it also works when the page is opened from a file.
+<script>
+// Chess opening data (Lichess opening database, CC0). Loaded with a <script> tag so it also works when the page is opened from a file.
 window.CHESS_OPENINGS=[
 ["rnbqkbnr/pppppppp/8/8/8/7N/PPPPPPPP/RNBQKB1R b KQkq", "A00", "Amar Opening"],
 ["rnbqkbnr/ppp2ppp/8/3pp3/5P2/6PN/PPPPP2P/RNBQKB1R b KQkq", "A00", "Amar Opening: Paris Gambit"],
@@ -4739,7 +4740,8 @@ window.CHESS_OPENINGS=[
 ["r1bqk2r/pp1pppbp/4n1p1/8/2P1P3/2N1B3/PP3PPP/R2QKB1R w KQkq", "B39", "Sicilian Defense: Accelerated Dragon, Maróczy Bind, Breyer Main Line"]
 ];
 </script>
-<script>// Chess opening data (Lichess opening database, CC0). Loaded with a <script> tag so it also works when the page is opened from a file.
+<script>
+// Chess opening data (Lichess opening database, CC0). Loaded with a <script> tag so it also works when the page is opened from a file.
 window.CHESS_OPENINGS_LIST=[
 ["A00", "Amar Opening", "1. Nh3"],
 ["A00", "Amar Opening: Paris Gambit", "1. Nh3 d5 2. g3 e5 3. f4"],
@@ -13325,17 +13327,7 @@ return `${placement(s)} ${s.turn} ${cr} ${s.ep>=0?sqName(s.ep):"-"} ${s.half} ${
 function engFail(){if(engFailed)return;engFailed=true;thinking=false;readyRej(new Error("load"));if(pending){const p=pending;pending=null;p.res(null);}render();}
 function engFallback(){if(engReady||engFailed)return;try{eng&&eng.terminate();}catch(e){}eng=null;engChecking=false;if(engTry<SF19.length){engTry++;if(engTry>=SF19.length)engName="Stockfish 10";startEngine();render();}else engFail();}
 let engChecking=false;
-function startEngine(){
-if(eng||engFailed||engChecking)return;
-const v19=engTry<SF19.length,S19=v19?SF19[engTry]:null;
-if(v19&&!S19.ok){engChecking=true;const myTry=engTry;
- fetch(S19.b+".wasm",{method:"HEAD"}).then(r=>{if(engTry!==myTry)return;engChecking=false;if(r.ok){S19.ok=1;startEngine();}else engFallback();}).catch(()=>{if(engTry!==myTry)return;engChecking=false;engFallback();});return;}
-engLoadingFull=!!(S19&&S19.full);engName=v19?"Stockfish 19"+(S19.full?"":" lite"):"Stockfish 10";
-const src=`try{importScripts("${v19?S19.b+".js":SF_URL}");}catch(e){postMessage("LOADFAIL");}`;
-try{eng=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"}))+(v19?"#"+encodeURIComponent(S19.b+".wasm"):""));}
-catch(e){engFallback();return;}
-eng.onerror=()=>engFallback();
-const myTry=engTry;if(v19)setTimeout(()=>{if(!engReady&&engTry===myTry)engFallback();},S19.wait);
+function attachEng(){
 eng.onmessage=e=>{
 const line=String(e.data);
 if(line==="LOADFAIL"){engFallback();return;}
@@ -13347,6 +13339,25 @@ if(m&&pv&&!/ multipv [2-9]/.test(line)&&!/(upperbound|lowerbound)/.test(line))pe
 }
 else if(line.startsWith("bestmove")&&pending){const p=pending;pending=null;p.res({best:line.split(" ")[1],...p.info});}
 };
+}
+function startEngine(){
+if(eng||engFailed||engChecking)return;
+if(window.checkNative&&window.checkNative.available&&!startEngine.nativeFailed){
+ // Desktop app: real native Stockfish 19, run by the app as a separate program
+ const N=window.checkNative;engName="Stockfish 19 (native)";
+ eng={postMessage:l=>N.send(String(l)),terminate:()=>N.stop(),onmessage:null,onerror:null};
+ N.onLine(l=>{if(l==="__EXIT__"){if(!engReady){startEngine.nativeFailed=true;eng=null;engName="Stockfish 19";startEngine();render();}return;}if(l==="uciok"){N.send("setoption name Threads value "+N.threads);N.send("setoption name Hash value 256");}eng&&eng.onmessage&&eng.onmessage({data:l});});
+ attachEng();N.start();eng.postMessage("uci");return;}
+const v19=engTry<SF19.length,S19=v19?SF19[engTry]:null;
+if(v19&&!S19.ok){engChecking=true;const myTry=engTry;
+ fetch(S19.b+".wasm",{method:"HEAD"}).then(r=>{if(engTry!==myTry)return;engChecking=false;if(r.ok){S19.ok=1;startEngine();}else engFallback();}).catch(()=>{if(engTry!==myTry)return;engChecking=false;engFallback();});return;}
+engLoadingFull=!!(S19&&S19.full);engName=v19?"Stockfish 19"+(S19.full?"":" lite"):"Stockfish 10";
+const src=`try{importScripts("${v19?S19.b+".js":SF_URL}");}catch(e){postMessage("LOADFAIL");}`;
+try{eng=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"}))+(v19?"#"+encodeURIComponent(S19.b+".wasm"):""));}
+catch(e){engFallback();return;}
+eng.onerror=()=>engFallback();
+const myTry=engTry;if(v19)setTimeout(()=>{if(!engReady&&engTry===myTry)engFallback();},S19.wait);
+attachEng();
 eng.postMessage("uci");
 {const t0=engTry;setTimeout(()=>{if(!engReady&&engTry===t0&&t0>=SF19.length)engFail();},40000);}
 }
@@ -15223,7 +15234,7 @@ $("gOut").onclick=()=>auth.signOut();
 }
 async function start(){
 if(auth)return true;
-if(!cfg||!cfg.apiKey||!web){say("To sign in with Google, open the online panel at https://check-chess.pages.dev/play.html. Your license key still works here.");return false;}
+if(!cfg||!cfg.apiKey||!web){if(window.checkNative){window.open("https://check-chess.pages.dev/play.html","_blank","noopener");say("Opened the online panel in your browser for Google sign-in.");}else say("To sign in with Google, open the online panel at https://check-chess.pages.dev/play.html. Your license key still works here.");return false;}
 try{await load(FB+"firebase-app-compat.js");await Promise.all([load(FB+"firebase-auth-compat.js"),load(FB+"firebase-firestore-compat.js")]);}
 catch(e){say("Couldn't load Google sign-in. Check your internet connection.");emitAuth(null);return false;}
 firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
@@ -15271,7 +15282,7 @@ const ov=document.createElement("div");ov.id="lock";ov.setAttribute("role","dial
 const googleOnline=!!(window.CHECK_AUTH&&window.CHECK_AUTH.online);
 const GICO='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 ov.innerHTML=`<div class="lb"><h2>Activate Check</h2><p>${googleOnline?"Sign in with the Google account you used to buy Check, or paste your license key.":"Paste the license key you got after starting your free trial."}</p>
-${googleOnline?`<button class="gbtn" id="lkGoogle" type="button">${GICO}Sign in with Google</button><div class="or">or paste your license key</div>`:`<p class="offlineNote">To unlock with your Google account, open <a href="https://check-chess.pages.dev/play.html">https://check-chess.pages.dev/play.html</a> and sign in there. Your license key still works in this downloaded file.</p>`}
+${googleOnline?`<button class="gbtn" id="lkGoogle" type="button">${GICO}Sign in with Google</button><div class="or">or paste your license key</div>`:(window.checkNative?`<p class="offlineNote">To sign in with Google, <a href="https://check-chess.pages.dev/play.html" target="_blank" rel="noopener">open the online panel in your browser</a>. Paste your license key below to unlock this desktop app.</p>`:`<p class="offlineNote">To unlock with your Google account, open <a href="https://check-chess.pages.dev/play.html" target="_blank" rel="noopener">https://check-chess.pages.dev/play.html</a> and sign in there. Your license key still works in this downloaded file.</p>`)}
 <input id="lkKey" placeholder="CHK-..." spellcheck="false" autocomplete="off" aria-label="License key">
 <div class="row"><button class="go" id="lkGo">Activate</button>${CHECK_BUY?`<a class="b" href="${CHECK_BUY}" target="_blank" rel="noopener">Start 7-day free trial</a>`:""}</div>
 <div class="lkm" id="lkMsg" aria-live="polite"></div>
@@ -15310,7 +15321,7 @@ t.textContent="This key has already been redeemed on another device. Sign in wit
 m.appendChild(t);
 if(!googleOnline){
 m.appendChild(document.createElement("br"));
-const a=document.createElement("a");a.href="https://check-chess.pages.dev/play.html";a.textContent="Open the online panel";
+const a=document.createElement("a");a.href="https://check-chess.pages.dev/play.html";a.target="_blank";a.rel="noopener";a.textContent="Open the online panel";
 m.appendChild(a);
 }}
 function showNoSub(email,status){

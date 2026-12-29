@@ -1,0 +1,74 @@
+{
+  "name": "check-chess",
+  "productName": "Check",
+  "version": "1.0.0",
+  "description": "Check: chess training with Stockfish 19",
+  "homepage": "https://check-chess.pages.dev",
+  "author": {
+    "name": "Check",
+    "email": "CHANGE-ME@example.com"
+  },
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "dev.check.chess",
+    "productName": "Check",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**",
+      "build/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "licenses",
+        "to": "licenses"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "engine/windows",
+          "to": "engine"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Check"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "Game",
+      "maintainer": "Check <CHANGE-ME@example.com>",
+      "extraResources": [
+        {
+          "from": "engine/linux",
+          "to": "engine"
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,11 @@
+Check includes Stockfish, a free chess engine.
+
+Stockfish is free software licensed under the GNU General Public License,
+version 3 (GPLv3). Copyright (C) the Stockfish developers.
+Source code: https://github.com/official-stockfish/Stockfish
+Website:     https://stockfishchess.org
+
+A copy of the GPLv3 license (Copying.txt, included with every Stockfish
+download) is provided in this folder.
+
+Chess piece images: Colin M. L. Burnett (cburnett), used under a free license.

@@ -1,0 +1,108 @@
+// Check — desktop app (Windows and Linux)
+// Loads the Check panel and runs the native Stockfish 19 engine as a separate program.
+const { app, BrowserWindow, ipcMain, shell } = require("electron");
+const path = require("path");
+const fs = require("fs");
+const os = require("os");
+const { spawn } = require("child_process");
+
+const EXE = process.platform === "win32" ? "stockfish.exe" : "stockfish";
+
+function enginePath() {
+  const dir = app.isPackaged
+    ? path.join(process.resourcesPath, "engine")
+    : path.join(__dirname, "engine", process.platform === "win32" ? "windows" : "linux");
+  const p = path.join(dir, EXE);
+  return fs.existsSync(p) ? p : null;
+}
+
+let win = null;
+let sf = null;
+
+function stopEngine() {
+  if (!sf) return;
+  try { sf.stdin.write("quit\n"); } catch (e) {}
+  try { sf.kill(); } catch (e) {}
+  sf = null;
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1400,
+    height: 900,
+    minWidth: 900,
+    minHeight: 640,
+    title: "Check",
+    backgroundColor: "#1d2129",
+    icon: path.join(__dirname, "build", "icon.png"),
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  win.loadFile(path.join(__dirname, "app", "index.html"));
+
+  // External links (including Google sign-in on the online panel and subscription links) open in the player's default browser.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/i.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+  win.webContents.on("will-navigate", (e, url) => {
+    if (!url.startsWith("file:")) {
+      e.preventDefault();
+      shell.openExternal(url);
+    }
+  });
+  win.on("closed", () => { stopEngine(); win = null; });
+}
+
+// ---- Native Stockfish bridge ----
+ipcMain.on("sf-info", (e) => {
+  e.returnValue = { available: !!enginePath(), threads: Math.max(1, os.cpus().length - 1) };
+});
+
+ipcMain.on("sf-start", (e) => {
+  if (sf) return;
+  const wc = e.sender;
+  const send = (line) => { if (!wc.isDestroyed()) wc.send("sf-line", line); };
+  const p = enginePath();
+  if (!p) { send("__EXIT__"); return; }
+  try {
+    sf = spawn(p, [], { windowsHide: true, cwd: path.dirname(p) });
+  } catch (err) {
+    sf = null; send("__EXIT__"); return;
+  }
+  let buf = "";
+  sf.stdout.on("data", (d) => {
+    buf += d.toString();
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).replace(/\r$/, "");
+      buf = buf.slice(i + 1);
+      send(line);
+    }
+  });
+  const gone = () => { sf = null; send("__EXIT__"); };
+  sf.on("exit", gone);
+  sf.on("error", gone);
+});
+
+ipcMain.on("sf-send", (e, line) => {
+  if (sf && sf.stdin.writable) sf.stdin.write(String(line) + "\n");
+});
+
+ipcMain.on("sf-stop", () => stopEngine());
+
+// ---- App lifecycle ----
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+  });
+  app.whenReady().then(createWindow);
+  app.on("before-quit", stopEngine);
+  app.on("window-all-closed", () => app.quit());
+}

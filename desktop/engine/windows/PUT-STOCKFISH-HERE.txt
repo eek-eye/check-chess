@@ -1,0 +1,2 @@
+Place the official Stockfish 19 Windows x86-64 binary here, renamed to stockfish.exe.
+Download from: https://github.com/official-stockfish/Stockfish/releases/tag/sf_19

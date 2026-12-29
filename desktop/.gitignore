@@ -1,0 +1,5 @@
+node_modules/
+dist/
+app/index.html
+engine/windows/stockfish.exe
+engine/linux/stockfish

@@ -1,0 +1,102 @@
+CHECK DESKTOP APP — WINDOWS AND LINUX
+=====================================
+
+This folder turns the Check panel into a real desktop app. On Windows it
+becomes an installer (Check Setup.exe) plus a portable .exe; on Linux it
+becomes an AppImage and a .deb package.
+
+The big difference from the browser version: the app runs the REAL native
+Stockfish 19, using all your processor cores. If the native engine is
+missing or won't run on a player's computer, the app quietly falls back to
+the browser version of Stockfish 19, so it always works.
+
+
+STEP 1 — Install Node.js (one time)
+-----------------------------------
+Download the "LTS" version from https://nodejs.org and install it.
+
+
+STEP 2 — Add Stockfish 19
+-------------------------
+Go to https://stockfishchess.org/download/
+
+  Windows:  download the Windows AVX2 build, unzip it, and put the .exe in
+            engine\windows\   renamed to   stockfish.exe
+
+  Linux:    download the Linux AVX2 build, unzip it, and put the program in
+            engine/linux/     renamed to   stockfish
+
+Also copy the license file that comes with Stockfish (Copying.txt) into the
+licenses folder. Stockfish is GPL software: the app must include its
+license and say where its source code is (THIRD-PARTY-NOTICES.txt already
+does the second part).
+
+
+STEP 3 — Install the build tools (one time)
+-------------------------------------------
+Open a terminal in this folder (in File Explorer: click the address bar,
+type  cmd  and press Enter), then run:
+
+    npm install --save-dev electron electron-builder
+
+
+STEP 4 — Try it
+---------------
+    npm start
+
+The Check window opens. The label above the board should say
+"Stockfish 19 (native)".
+
+
+STEP 5 — Build the Windows app
+------------------------------
+    npm run dist:win
+
+Your files appear in the  dist  folder:
+  - Check Setup 1.0.0.exe   (installer: Start menu + desktop shortcut)
+  - Check 1.0.0.exe         (portable: runs without installing)
+
+
+STEP 6 — Build the Linux app
+----------------------------
+Linux apps must be built on Linux. The easy way on your PC is WSL:
+
+  1. Open PowerShell as administrator and run:   wsl --install
+     (restart when asked; this installs Ubuntu)
+  2. In Ubuntu, install Node.js:
+         curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+         sudo apt install -y nodejs
+  3. Go to this folder. Your Downloads folder is under /mnt/c/Users/xXBeA/Downloads , so:
+         cd "/mnt/c/Users/xXBeA/Downloads/check-desktop"
+  4. Run:
+         chmod +x engine/linux/stockfish
+         npm install --save-dev electron electron-builder
+         npm run dist:linux
+
+Your files appear in  dist :
+  - Check-1.0.0.AppImage    (runs on almost any Linux)
+  - check-chess_1.0.0_amd64.deb   (installer for Ubuntu/Debian)
+
+Note: if you already ran npm install on Windows, delete the node_modules
+folder before running it inside WSL (Windows and Linux need different
+copies), and run it again on Windows afterwards.
+
+
+BEFORE YOU SHIP IT
+------------------
+- In package.json, change both "CHANGE-ME@example.com" addresses to your
+  real support email (the Linux .deb needs one).
+- Windows will show a "Windows protected your PC / unknown publisher"
+  warning until you sign the app with a code-signing certificate. Players
+  can click "More info" -> "Run anyway". A certificate removes the warning.
+- Google sign-in inside desktop apps: Google sometimes blocks sign-in
+  windows that aren't a normal browser ("This browser or app may not be
+  secure"). Test it. If Google blocks it, tell me and I'll switch the app to
+  sign in through the player's own browser instead.
+- Buy / subscription links open in the player's normal browser.
+
+
+UPDATING THE PANEL LATER
+------------------------
+The app shows  app\index.html , which is a copy of Check.html. Whenever
+Check.html changes, copy it over app\index.html and build again.

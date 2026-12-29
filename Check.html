@@ -15404,6 +15404,7 @@ if(!c3d){
 if(!window.__Check3D||!window.__Check3D.createChess3D){show3DToast("3D view couldn't load — staying in 2D");return setDim("2d",true);}
 c3d=window.__Check3D.createChess3D($("board3d"),{onSquareClick:clickSquare3D,canSelect:canSelect3D,calmMotion});
 if(!c3d){show3DToast("3D view requires WebGL — staying in 2D");return setDim("2d",true);}
+try{c3d.controls.mouseButtons={LEFT:-1,MIDDLE:1,RIGHT:0};}catch(e){}
 }
 const was=dimMode;dimMode="3d";setDimBtns("3d");
 const anim=!instant&&!calmMotion&&was==="2d";
@@ -15414,7 +15415,7 @@ const home=camPose||c3d.camera.position.clone();
 if(anim){freeCtl();const P=c3d.camera.position,O=overheadOf(home);P.set(O.x,O.y,O.z);c3d.camera.lookAt(c3d.controls.target);c3d.controls.update();
 const b3=$("board3d");b3.classList.add("fadein");requestAnimationFrame(()=>requestAnimationFrame(()=>b3.classList.add("on")));
 setTimeout(()=>camAnim(home,1300,()=>{dimBusy=false;document.body.classList.remove("dimx");b3.classList.remove("fadein","on");}),260);}
-try{if(!localStorage.getItem("checkHint3d")){localStorage.setItem("checkHint3d","1");const h=document.createElement("div");h.className="c3d-hint";const coarse=!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);const touch=hintPointer==="touch"||(coarse&&hintPointer!=="mouse");h.textContent=touch?"Drag to turn the board · pinch to zoom · tap a piece, then a square":"Left-drag to rotate · scroll or pinch to zoom · click a piece, then a square to move";$("board3d").appendChild(h);setTimeout(()=>h.classList.add("out"),5200);setTimeout(()=>h.remove(),6000);}}catch(e){}
+try{if(!localStorage.getItem("checkHint3d")){localStorage.setItem("checkHint3d","1");const h=document.createElement("div");h.className="c3d-hint";const coarse=!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);const touch=hintPointer==="touch"||(coarse&&hintPointer!=="mouse");h.textContent=touch?"Drag to turn the board · pinch to zoom · tap a piece, then a square":"Left-click a piece, then a square to move · right-click and drag to turn the board · scroll to zoom";$("board3d").appendChild(h);setTimeout(()=>h.classList.add("out"),5200);setTimeout(()=>h.remove(),6000);}}catch(e){}
 }else{
 const finish=()=>{dimMode="2d";document.body.classList.remove("d3","dimx");$("board3d").classList.remove("fadein","on","fadeout");if(c3d)c3d.stop();dimBusy=false;};
 setDimBtns("2d");

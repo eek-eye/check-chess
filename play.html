@@ -7981,13 +7981,13 @@ function fill(){
  $("thPieces").innerHTML=Object.entries(PIECE_THEMES).map(([k,T])=>`<button type="button" class="thopt${k===pieceTheme?" on":""}" data-thp="${k}"><span class="thsw" style="${sw(B)}">${img(k,"wK","a")}${img(k,"bQ","b")}</span>${T.name}</button>`).join("");}
 function save(){try{localStorage.setItem("checkTheme",JSON.stringify({b:boardTheme,p:pieceTheme}));}catch(e){}}
 function applyTheme(){recolorPieces();paintBoard();for(const k in pieceImg)delete pieceImg[k];save();fill();try{render();}catch(e){}try{window.__rebuild3D&&window.__rebuild3D();}catch(e){}}
-function open(){fill();dlg.classList.remove("hidden");btn.classList.add("on");setTimeout(()=>{const f=dlg.querySelector(".thopt.on");f&&f.focus();},0);}
-function close(){dlg.classList.add("hidden");btn.classList.remove("on");}
-btn.addEventListener("click",()=>dlg.classList.contains("hidden")?open():close());
-$("thX").addEventListener("click",close);
-dlg.addEventListener("click",e=>{if(e.target===dlg)close();const b=e.target.closest("[data-thb]"),p=e.target.closest("[data-thp]");
+function openThemes(){fill();dlg.classList.remove("hidden");btn.classList.add("on");setTimeout(()=>{const f=dlg.querySelector(".thopt.on");f&&f.focus();},0);}
+function closeThemes(){dlg.classList.add("hidden");btn.classList.remove("on");}
+btn.addEventListener("click",()=>dlg.classList.contains("hidden")?openThemes():closeThemes());
+$("thX").addEventListener("click",closeThemes);
+dlg.addEventListener("click",e=>{if(e.target===dlg)closeThemes();const b=e.target.closest("[data-thb]"),p=e.target.closest("[data-thp]");
  if(b){boardTheme=b.dataset.thb;applyTheme();}if(p){pieceTheme=p.dataset.thp;applyTheme();}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dlg.classList.contains("hidden"))close();});}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dlg.classList.contains("hidden"))closeThemes();});}
 window.__chess={fenState,attackedSq(s,k){return attacked(s.b,k,s.turn==="w"?"b":"w");},startLesson,LESSONS,get lesson(){return lesson},doMoveSan(t){const m=allLegal(S).find(x=>san(S,x).replace(/[+#]/g,"")===t);if(m)doMove(m);return !!m;},importPgn,setAnalyzer(f){analyzer=f;},get review(){return review},get S(){return S},legal,allLegal,apply,tryMove,fresh,san,openKey,set S(v){S=v;render();},get board3d(){return c3d;},get dimMode(){return dimMode;}};
 }
 </script>

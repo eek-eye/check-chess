@@ -2,15 +2,20 @@
 // Checks with Stripe whether a player's subscription (or free trial) is still active.
 //
 // Settings (Cloudflare dashboard > your Worker > Settings > Variables and Secrets):
-//   STRIPE_SECRET_KEY  (Secret)  your Stripe secret key, starts with sk_live_ (or sk_test_ while testing)
-//   LICENSE_SECRET     (Secret)  any long random text you make up; used to sign license keys
-//   DOWNLOAD_URL       (Text)    where players download the panel, e.g. https://yoursite.com/Check.html
-//   CHECK_PRODUCT_ID   (Text)    optional; the Stripe product that unlocks Check (default below)
+//   STRIPE_SECRET_KEY   (Secret)  your Stripe secret key (restricted rk_live_ key needs Checkout Sessions read, Subscriptions read, Customers write, Customer portal write)
+//   LICENSE_SECRET      (Secret)  any long random text you make up; used to sign license keys
+//   DOWNLOAD_URL        (Text)    where players download the panel, e.g. https://check-chess.pages.dev/Check.html
+//   FIREBASE_PROJECT_ID (Text)    your Firebase project id (for Google sign-in on the website), e.g. check-chess
+//   SITE_URL            (Text)    optional; website URL for billing portal return_url, e.g. https://check-chess.pages.dev
+//   CHECK_PRODUCT_ID    (Text)    optional; the Stripe product that unlocks Check (default below)
 //
 // Addresses this Worker answers:
 //   /activate?session_id=...  Stripe sends buyers here after checkout; shows their license key
 //   /check   (POST {key})     the panel asks: is this key's subscription active or in trial?
 //   /portal?key=...           sends the player to Stripe's page to cancel or update their card
+//   /account (POST {idToken, session_id?})  the website asks: what is this signed-in Google account's subscription?
+//                             With session_id (right after checkout) it also links the new Stripe customer to the account.
+//   /portal  (POST {idToken}) same as /portal above, for a signed-in account; answers {url}
 
 const CHECK_PRODUCT_ID = "prod_VthLUC8yMnGaY8";
 
@@ -27,6 +32,8 @@ export default {
     try {
       if (url.pathname === "/activate") return await activate(url, env);
       if (url.pathname === "/check" && req.method === "POST") return await check(req, env);
+      if (url.pathname === "/account" && req.method === "POST") return await account(req, env);
+      if (url.pathname === "/portal" && req.method === "POST") return await portalForAccount(req, env);
       if (url.pathname === "/portal") return await portal(url, env);
       return json({ error: "not_found" }, 404);
     } catch (e) {
@@ -69,6 +76,15 @@ async function stripe(env, path, form) {
 }
 function stripeErr(res) { return (res && res.data && res.data.error) || {}; }
 function customerId(c) { return typeof c === "string" ? c : (c && c.id) || ""; }
+function escStripeQuery(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+function matchesProduct(sub, product) {
+  const items = (sub && sub.items && sub.items.data) || [];
+  if (!items.length) return true;
+  return items.some((it) => {
+    const p = it && it.price && it.price.product;
+    return (typeof p === "string" ? p : p && p.id) === product;
+  });
+}
 
 // ---- License keys: the Stripe customer id plus a signature only this server can make ----
 async function sign(text, secret) {
@@ -84,6 +100,30 @@ async function readKey(key, env) {
   if (!m) return null;
   const customer = "cus_" + m[1];
   return (await sign(customer, env.LICENSE_SECRET)) === m[2] ? customer : null;
+}
+
+// ---- Subscription lookup with product check & pagination ----
+async function subStatus(customer, env) {
+  const product = env.CHECK_PRODUCT_ID || CHECK_PRODUCT_ID;
+  const subs = [];
+  let startingAfter = "";
+  for (let pageNo = 0; pageNo < 10; pageNo++) {
+    const qs = "subscriptions?customer=" + encodeURIComponent(customer) + "&status=all&limit=100" + (startingAfter ? "&starting_after=" + encodeURIComponent(startingAfter) : "");
+    const res = await stripe(env, qs);
+    if (!res.ok) return { error: true, status: res.status };
+    const batch = (res.data && res.data.data) || [];
+    subs.push(...batch);
+    if (!res.data.has_more || !batch.length) break;
+    startingAfter = batch[batch.length - 1].id;
+  }
+  const list = subs.filter((s) => matchesProduct(s, product));
+  const live = list.find((s) => s.status === "active" || s.status === "trialing");
+  return {
+    error: false,
+    ok: !!live,
+    status: live ? live.status : (list[0] ? list[0].status : "none"),
+    trial_end: live && live.status === "trialing" ? live.trial_end : null,
+  };
 }
 
 // ---- /activate: shown right after checkout ----
@@ -124,35 +164,132 @@ async function check(req, env) {
   const body = await req.json().catch(() => ({}));
   const customer = await readKey(body && typeof body === "object" ? body.key : null, env);
   if (!customer) return json({ ok: false, status: "invalid_key" });
-  const product = env.CHECK_PRODUCT_ID || CHECK_PRODUCT_ID;
-  const subs = [];
-  let startingAfter = "";
-  for (let pageNo = 0; pageNo < 10; pageNo++) {
-    const res = await stripe(env, "subscriptions?customer=" + encodeURIComponent(customer) + "&status=all&limit=100" + (startingAfter ? "&starting_after=" + encodeURIComponent(startingAfter) : ""));
-    // A Stripe problem is a server error (HTTP 502), not "subscription ended": the panel then keeps
-    // working on its offline grace period instead of locking the player out.
-    if (!res.ok || !Array.isArray(res.data.data)) return json({ ok: false, status: "server_error" }, 502);
-    subs.push(...res.data.data);
-    if (!res.data.has_more || !res.data.data.length) break;
-    startingAfter = res.data.data[res.data.data.length - 1].id;
-  }
-  const mine = subs.filter((s) => (s.items && s.items.data || []).some((it) => it.price && (typeof it.price.product === "string" ? it.price.product : it.price.product && it.price.product.id) === product));
-  const live = mine.find((s) => s.status === "active" || s.status === "trialing");
-  return json({
-    ok: !!live,
-    status: live ? live.status : (mine[0] ? mine[0].status : "none"),
-    trial_end: live && live.status === "trialing" ? live.trial_end : null,
-  });
+  const st = await subStatus(customer, env);
+  if (st.error) return json({ error: "stripe_unavailable" }, 502);
+  return json({ ok: st.ok, status: st.status, trial_end: st.trial_end });
 }
 
 // ---- /portal: manage or cancel the subscription ----
 async function portal(url, env) {
   const customer = await readKey(url.searchParams.get("key"), env);
   if (!customer) return page("Key not recognized", "<p>Check that you copied the whole license key.</p>", 400);
-  const res = await stripe(env, "billing_portal/sessions", { customer, return_url: env.DOWNLOAD_URL || "https://stripe.com" });
-  const s = res.ok ? res.data : null;
-  if (!s || !s.url) return page("Something went wrong", "<p>The subscription page isn't available right now. Try again later.</p>", 502);
-  return Response.redirect(s.url, 303);
+  const res = await stripe(env, "billing_portal/sessions", { customer, return_url: env.SITE_URL || env.DOWNLOAD_URL || "https://stripe.com" });
+  if (!res.ok || !res.data || !res.data.url) return page("Something went wrong", "<p>The subscription page isn't available right now. Try again later.</p>", 502);
+  return Response.redirect(res.data.url, 303);
+}
+
+// ---- Google sign-in: verify a Firebase ID token (signed by Google) ----
+let JWKS = null, JWKS_AT = 0;
+const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function getJwks(force = false) {
+  const now = Date.now();
+  if (!JWKS || now - JWKS_AT > 3600e3 || (force && now - JWKS_AT > 60e3)) {
+    const r = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com");
+    if (!r.ok) return JWKS || [];
+    const j = await r.json();
+    if (j && Array.isArray(j.keys)) {
+      JWKS = j.keys;
+      JWKS_AT = now;
+    }
+  }
+  return JWKS || [];
+}
+async function verifyIdToken(token, env) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3 || !env.FIREBASE_PROJECT_ID) return null;
+  let head, claims, sig;
+  try {
+    head = JSON.parse(new TextDecoder().decode(b64u(parts[0])));
+    claims = JSON.parse(new TextDecoder().decode(b64u(parts[1])));
+    sig = b64u(parts[2]);
+  } catch (e) {
+    return null;
+  }
+  if (!head || head.alg !== "RS256" || typeof head.kid !== "string" || !claims) return null;
+  let keys = await getJwks(false);
+  let jwk = keys.find((k) => k.kid === head.kid);
+  if (!jwk) {
+    keys = await getJwks(true);
+    jwk = keys.find((k) => k.kid === head.kid);
+  }
+  if (!jwk) return null;
+  let ok = false;
+  try {
+    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, new TextEncoder().encode(parts[0] + "." + parts[1]));
+  } catch (e) {
+    return null;
+  }
+  const now = Math.floor(Date.now() / 1000), pid = env.FIREBASE_PROJECT_ID;
+  if (!ok || claims.aud !== pid || claims.iss !== "https://securetoken.google.com/" + pid || typeof claims.sub !== "string" || !claims.sub || claims.sub.length > 128 || claims.exp < now || claims.iat > now + 300) return null;
+  return { uid: claims.sub, email: typeof claims.email === "string" ? claims.email : "", emailVerified: !!claims.email_verified };
+}
+
+async function customerFor(u, env) {
+  const q = (s) => stripe(env, "customers/search?query=" + encodeURIComponent(s) + "&limit=10");
+  const byUid = await q(`metadata['firebase_uid']:'${escStripeQuery(u.uid)}'`);
+  if (!byUid.ok) return { error: true, customer: null };
+  if (byUid.data && byUid.data.data && byUid.data.data.length) return { error: false, customer: byUid.data.data[0].id };
+  if (u.email && u.emailVerified) {
+    const byEmail = await q(`email:'${escStripeQuery(u.email)}'`);
+    if (!byEmail.ok) return { error: true, customer: null };
+    const list = (byEmail.data && byEmail.data.data) || [];
+    const match = list.find((c) => !c.metadata || !c.metadata.firebase_uid || c.metadata.firebase_uid === u.uid);
+    if (match) {
+      if (!match.metadata || match.metadata.firebase_uid !== u.uid) {
+        await stripe(env, "customers/" + encodeURIComponent(match.id), { "metadata[firebase_uid]": u.uid });
+      }
+      return { error: false, customer: match.id };
+    }
+  }
+  return { error: false, customer: null };
+}
+
+// ---- /account: the website, for a signed-in Google account ----
+async function account(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const u = await verifyIdToken(body && body.idToken, env);
+  if (!u) return json({ ok: false, status: "signed_out" }, 401);
+  let linkedCustomer = null;
+  const sid = String((body && body.session_id) || "");
+  if (/^cs_[A-Za-z0-9_]+$/.test(sid)) {
+    const res = await stripe(env, "checkout/sessions/" + encodeURIComponent(sid) + "?expand[]=line_items");
+    if (res.ok && res.data) {
+      const s = res.data;
+      const cid = customerId(s.customer);
+      const product = env.CHECK_PRODUCT_ID || CHECK_PRODUCT_ID;
+      const items = (s.line_items && s.line_items.data) || [];
+      const rightProduct = !items.length || items.some((li) => li.price && (typeof li.price.product === "string" ? li.price.product : li.price.product && li.price.product.id) === product);
+      if (cid && s.status === "complete" && (!s.mode || s.mode === "subscription") && rightProduct && s.client_reference_id === u.uid) {
+        linkedCustomer = cid;
+        await stripe(env, "customers/" + encodeURIComponent(cid), { "metadata[firebase_uid]": u.uid });
+      }
+    }
+  }
+  let customer = linkedCustomer;
+  if (!customer) {
+    const found = await customerFor(u, env);
+    if (found.error) return json({ error: "stripe_unavailable" }, 502);
+    customer = found.customer;
+  }
+  if (!customer) return json({ ok: false, status: "none", email: u.email });
+  const st = await subStatus(customer, env);
+  if (st.error) return json({ error: "stripe_unavailable" }, 502);
+  const out = { ok: st.ok, status: st.status, trial_end: st.trial_end, email: u.email };
+  if (st.ok) out.key = await makeKey(customer, env);
+  return json(out);
+}
+
+async function portalForAccount(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const u = await verifyIdToken(body && body.idToken, env);
+  if (!u) return json({ error: "signed_out" }, 401);
+  const found = await customerFor(u, env);
+  if (found.error) return json({ error: "stripe_unavailable" }, 502);
+  if (!found.customer) return json({ error: "no_customer" }, 404);
+  const res = await stripe(env, "billing_portal/sessions", { customer: found.customer, return_url: env.SITE_URL || env.DOWNLOAD_URL || "https://stripe.com" });
+  if (!res.ok || !res.data || !res.data.url) return json({ error: "stripe_unavailable" }, 502);
+  return json({ url: res.data.url });
 }
 
 // ---- helpers ----
@@ -166,6 +303,8 @@ function page(title, body, status = 200) {
   return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check — ${esc(title)}</title>
 <style>body{margin:0;background:#0e0e0f;color:#f3f1ea;font:17px/1.55 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{max-width:520px;padding:32px 24px}
 h1{font:800 40px/1.05 Impact,"Arial Narrow",sans-serif;text-transform:uppercase;margin:0 0 14px}.key{font:600 18px/1.4 ui-monospace,Consolas,monospace;background:#1d1d1f;border:1px solid #2a2a2c;padding:14px;word-break:break-all}
-.btn{display:inline-block;background:#f3f1ea;color:#0e0e0f;border:0;padding:12px 22px;font:700 16px system-ui,sans-serif;text-decoration:none;cursor:pointer}.small{color:#a8a6a0;font-size:14px}</style></head>
-<body><main><h1>${esc(title)}</h1>${body}</main></body></html>`, { status, headers: { "Content-Type": "text/html; charset=utf-8" } });
+.btn{display:inline-block;background:#f0a830;color:#0e0e0f;font:700 16px/1 system-ui,sans-serif;padding:14px 22px;border:0;text-decoration:none;cursor:pointer}
+.small{color:#a8a49c;font-size:14px;margin-top:20px}</style></head><body><main><h1>${esc(title)}</h1>${body}</main></body></html>`, {
+    status, headers: { "Content-Type": "text/html; charset=utf-8" },
+  });
 }

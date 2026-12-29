@@ -34,11 +34,30 @@ nav a{text-decoration:none;color:var(--mut);font-weight:600;font-size:16px;paddi
 nav a:hover{color:var(--ink)}
 header .btn{min-height:44px;font-size:19px;padding:0 20px}
 @media(max-width:900px){nav{display:none}header .btn{margin-left:auto}}
+
+.hright{display:flex;align-items:center;gap:14px}
+@media(max-width:900px){.hright{margin-left:auto}}
+.acctb{background:none;border:0;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer;padding:8px 4px;min-height:44px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acctb:hover{color:#fff;text-decoration:underline}
+.amod{position:fixed;inset:0;z-index:100;background:#000b;display:none;place-items:center;padding:16px}
+.amod.on{display:grid}
+.abox{background:var(--bg2);border:1px solid var(--line);width:min(480px,100%);padding:30px 26px 26px;position:relative;max-height:92vh;overflow:auto}
+.abox h3{font:400 38px/1.02 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 12px}
+.abox p{margin:0 0 14px;color:var(--mut)}.abox p b{color:var(--ink)}
+.abox .btn{width:100%;margin-top:6px}
+.abox .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;background:#fff;color:#1f1f1f;border:0;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
+.abox .gbtn:hover{background:#f1f1f1}.abox .gbtn svg{width:22px;height:22px}
+.abox .x{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--mut);font-size:24px;cursor:pointer;min-width:44px;min-height:44px}
+.abox .key{font:600 16px/1.4 ui-monospace,Consolas,monospace;background:#0e0e0f;border:1px solid var(--line);padding:12px;word-break:break-all;color:var(--ink);margin:4px 0 8px}
+.abox .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.abox .lnk{background:none;border:0;color:#7cbcff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;padding:8px 0;min-height:44px}
+.abox .err{color:#ff8a8a}
+.abox .pill{display:inline-block;background:var(--acc);color:#0e0e0f;font-weight:700;font-size:13px;padding:3px 9px;margin-bottom:12px}
 </style>
 <header><div class="wrap">
 <a class="logo" href="#top" aria-label="Check home"><img id="logoK" alt="">CHECK</a>
 <nav aria-label="Sections"><a href="#play">Play</a><a href="#review">Review</a><a href="#openings">Openings</a></nav>
-<a class="btn dl" href="Check.html" download>Try free for 7 days</a>
+<div class="hright"><button class="acctb" id="acctBtn" hidden>Sign in</button><a class="btn dl" href="Check.html" download>Try free for 7 days</a></div>
 </div></header>
 
 <style>
@@ -183,6 +202,8 @@ footer .fl{display:flex;gap:18px;flex-wrap:wrap;align-content:flex-start}
 <a class="btn dl" href="Check.html" download>Try free for 7 days</a>
 </div></section>
 
+<div class="amod" id="amod" role="dialog" aria-modal="true" aria-labelledby="aT"><div class="abox"><button class="x" id="aX" aria-label="Close">×</button><div id="aBody"></div></div></div>
+
 <footer><div class="wrap">
 <div>
 <p><b style="color:var(--ink)">Educational use only.</b> Check is for personal learning and practice. It is not affiliated with Chess.com, Lichess or the Stockfish project. Don't use it, or any engine help, during live or rated games.</p>
@@ -217,7 +238,59 @@ board("bDl","rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2");
 // Your Stripe Payment Link (7-day free trial). Once filled in, every "Try free" button goes to checkout first;
 // after checkout, players get their license key and the download link.
 const CHECK_BUY="https://buy.stripe.com/4gM9AM7FPa1Zg99eIjeQM0d";
-if(CHECK_BUY)document.querySelectorAll("a.dl").forEach(a=>{a.href=CHECK_BUY;a.removeAttribute("download");a.target="_blank";a.rel="noopener";});
+// Your license server (Cloudflare Worker).
+const CHECK_API="https://check-license.fuchendeonze.workers.dev";
+// Google sign-in (Firebase). Paste your Firebase web app config here to make players sign in with Google before they pay.
+// While it is null, the buttons go straight to Stripe checkout like before.
+const CHECK_FIREBASE={apiKey:"AIzaSyCN0UBpkaJTeF73vS09Vn-SuRW9ceCthNc",authDomain:"check-chess.firebaseapp.com",projectId:"check-chess",appId:"1:404759331482:web:ab1dc686fe68b63067d523"};
+/* Example:
+const CHECK_FIREBASE={apiKey:"...",authDomain:"your-project.firebaseapp.com",projectId:"your-project",appId:"..."};
+*/
+const dls=[...document.querySelectorAll("a.dl")];
+if(CHECK_BUY)dls.forEach(a=>{a.href=CHECK_BUY;a.removeAttribute("download");if(!CHECK_FIREBASE){a.target="_blank";a.rel="noopener";}});
+if(CHECK_FIREBASE&&CHECK_BUY)initAccounts();
+function initAccounts(){
+const $=id=>document.getElementById(id),esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+let user=null,ready=false,acct=null,want=null;
+const params=new URLSearchParams(location.search),sessionId=/^cs_[A-Za-z0-9_]+$/.test(params.get("session_id")||"")?params.get("session_id"):null;
+if(sessionId)history.replaceState(null,"",location.pathname+location.hash);
+const open=h=>{$("aBody").innerHTML=h;$("amod").classList.add("on");},close=()=>$("amod").classList.remove("on");
+$("aX").onclick=close;$("amod").addEventListener("click",e=>{if(e.target.id==="amod")close();});addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+const signInView=(msg)=>open(`<h3 id="aT">Sign in first</h3><p>${msg||"Sign in with your Google account to start your 7-day free trial. Your subscription is linked to this account, so you can always get back to your download and license key."}</p><button class="gbtn" id="aG">${G}Continue with Google</button><p class="err" id="aE"></p>`);
+const bindG=()=>{const b=$("aG");if(b)b.onclick=async()=>{try{b.disabled=true;await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());}catch(e){b.disabled=false;const er=$("aE");if(er)er.textContent=e&&e.code==="auth/popup-closed-by-user"?"Sign-in was closed. Try again.":"Couldn't sign in. Allow pop-ups for this site and try again.";}};};
+const checkout=()=>{const q=new URLSearchParams({client_reference_id:user.uid});if(user.email)q.set("prefilled_email",user.email);location.href=CHECK_BUY+(CHECK_BUY.includes("?")?"&":"?")+q;};
+async function loadAccount(sid){const tok=await user.getIdToken();const r=await fetch(CHECK_API+"/account",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:tok,session_id:sid||undefined})});if(!r.ok)throw new Error("acct");return acct=await r.json();}
+function accountView(a,fresh){
+if(!a.ok){open(`<h3 id="aT">${a.status==="none"?"Start your trial":"Subscription ended"}</h3><p>Signed in as <b>${esc(user.email)}</b>.</p><p>${a.status==="none"?"Start your 7-day free trial. You won't be charged until it ends, and you can cancel any time.":"Your Check subscription isn't active. Start it again to keep using the panel."}</p><a class="btn" href="#" id="aBuy">${a.status==="none"?"Start free trial":"Subscribe again"}</a><div class="row"><button class="lnk" id="aOut">Sign out</button></div>`);
+$("aBuy").onclick=e=>{e.preventDefault();checkout();};}
+else{const until=a.trial_end?new Date(a.trial_end*1000).toLocaleDateString(undefined,{month:"long",day:"numeric"}):"";
+open(`<span class="pill">${a.status==="trialing"?"Free trial"+(until?" until "+esc(until):""):"Active · $4.99 a month"}</span><h3 id="aT">${fresh?"You're in!":"Your account"}</h3><p>Signed in as <b>${esc(user.email)}</b>.</p>
+<p>1. Download the panel. 2. Open Check.html. 3. Paste your license key when it asks.</p>
+<div class="key" id="aKey">${esc(a.key||"")}</div><div class="row"><button class="lnk" id="aCopy">Copy license key</button></div>
+<a class="btn" href="Check.html" download id="aDl">Download Check</a>
+<div class="row"><button class="lnk" id="aPortal">Manage or cancel subscription</button><button class="lnk" id="aOut">Sign out</button></div>`);
+$("aCopy").onclick=()=>navigator.clipboard.writeText(a.key||"").then(()=>$("aCopy").textContent="Copied");
+$("aPortal").onclick=async()=>{try{const tok=await user.getIdToken();const r=await (await fetch(CHECK_API+"/portal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:tok})})).json();if(r.url)location.href=r.url;}catch(e){}};}
+const o=$("aOut");if(o)o.onclick=async()=>{await firebase.auth().signOut();close();};}
+async function proceed(){
+if(!user){signInView(want==="session"?"Thanks for subscribing! Sign in with the same Google account you used to start the trial, to get your download and license key.":null);bindG();return;}
+open(`<h3 id="aT">One moment…</h3><p>Checking your account.</p>`);
+try{const a=await loadAccount(want==="session"?sessionId:null);const fresh=want==="session";
+if(want==="buy"&&!a.ok){checkout();return;}accountView(a,fresh);}
+catch(e){open(`<h3 id="aT">Can't reach the server</h3><p class="err">Check your internet connection and try again.</p>`);}
+want=null;}
+dls.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();want="buy";if(!ready)return;proceed();}));
+$("acctBtn").hidden=false;$("acctBtn").onclick=()=>{want="acct";if(ready)proceed();};
+const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js").then(()=>load("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js")).then(()=>{
+firebase.initializeApp(CHECK_FIREBASE);
+firebase.auth().onAuthStateChanged(u=>{const first=!ready;user=u;ready=true;$("acctBtn").textContent=u?"My account":"Sign in";
+if(sessionId&&first)want="session";
+if(want||(u&&$("amod").classList.contains("on")&&$("aG")))proceed();});
+}).catch(()=>{dls.forEach(a=>{a.target="_blank";a.rel="noopener";});$("acctBtn").hidden=true;});
+if(sessionId){signInView("Thanks for subscribing! Sign in with the same Google account you used to start the trial, to get your download and license key.");bindG();}
+}
 // Downloads: a normal link on your own site; inside Claude, ask Claude's download feature.
 document.querySelectorAll('a[download]').forEach(a=>a.addEventListener("click",async e=>{
 const c=window.claude;if(!c||!c.use)return;e.preventDefault();

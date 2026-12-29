@@ -13127,7 +13127,7 @@ if(prevB&&prevB!==B&&!drag)animateDiff(prevB,B);
 const st=$("status");let txt=out.over?out.t+" — "+out.p:out.text;
 if(!out.over&&typeof vsBot==="function"&&vsBot()){
 if(engFailed)txt="Stockfish couldn't load — check your internet connection, or switch to Friend mode.";
-else if(botTurn())txt=!engReady?"Loading Stockfish…":"Stockfish is thinking"+(out.check?" (you gave check!)":"");
+else if(botTurn())txt=!engReady?(engLoadingFull?"Loading Stockfish 19 — about 94 MB the first time, then it opens instantly…":"Loading Stockfish…"):"Stockfish is thinking"+(out.check?" (you gave check!)":"");
 else txt="Your move"+(out.check?" — you're in check!":"");}
 if(out.over){const rs=resultOf().replace("-","–");txt=rs+" · "+out.t+(vsBot()&&out.t==="Checkmate"?(S.turn===human()?" · Stockfish wins":" · You beat Stockfish"):"");}
 if(TR){txt=train.done?"Line complete":trS().turn===train.side?"Your move":"…";}
@@ -13305,10 +13305,15 @@ $("navPlay").disabled=n<1||!!train;if(train){["navFirst","navPrev","navNext","na
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 // ---- Stockfish ----
-// Stockfish 19 (stockfish.js lite, single-threaded WASM, ~1.7 MB), from unpkg then jsDelivr. Falls back to Stockfish 10 if WebAssembly or both downloads fail.
-const SF19=["https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single","https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single"];
+// Stockfish 19 for browsers (stockfish.js). First the full engine (single-threaded, ~94 MB, downloaded once and then cached by the browser),
+// then the lite engine (~1.7 MB), then Stockfish 10 as a last resort. Each source is checked before the engine starts.
+const SF19=[
+ {b:"https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-single",full:1,wait:180000},
+ {b:"https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-single",full:1,wait:180000},
+ {b:"https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single",full:0,wait:20000},
+ {b:"https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single",full:0,wait:20000}];
 const SF_URL="https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js";
-let engName="Stockfish 19",engTry=typeof WebAssembly==="object"?0:SF19.length;if(engTry)engName="Stockfish 10";
+let engName="Stockfish 19",engTry=typeof WebAssembly==="object"?0:SF19.length,engLoadingFull=false;if(engTry)engName="Stockfish 10";
 let eng=null,engReady=false,engFailed=false,thinking=false,token=0,readyRes,readyRej;
 const engReadyP=new Promise((res,rej)=>{readyRes=res;readyRej=rej;});engReadyP.catch(()=>{});
 let pending=null,chain=Promise.resolve();
@@ -13318,20 +13323,24 @@ const cr=(s.cr.wK?"K":"")+(s.cr.wQ?"Q":"")+(s.cr.bK?"k":"")+(s.cr.bQ?"q":"")||"-
 return `${placement(s)} ${s.turn} ${cr} ${s.ep>=0?sqName(s.ep):"-"} ${s.half} ${Math.floor(ply/2)+1}`;
 }
 function engFail(){if(engFailed)return;engFailed=true;thinking=false;readyRej(new Error("load"));if(pending){const p=pending;pending=null;p.res(null);}render();}
-function engFallback(){if(engReady||engFailed)return;try{eng&&eng.terminate();}catch(e){}eng=null;if(engTry<SF19.length){engTry++;if(engTry>=SF19.length)engName="Stockfish 10";startEngine();render();}else engFail();}
+function engFallback(){if(engReady||engFailed)return;try{eng&&eng.terminate();}catch(e){}eng=null;engChecking=false;if(engTry<SF19.length){engTry++;if(engTry>=SF19.length)engName="Stockfish 10";startEngine();render();}else engFail();}
+let engChecking=false;
 function startEngine(){
-if(eng||engFailed)return;
-const v19=engTry<SF19.length,base=v19?SF19[engTry]:"";
-const src=`try{importScripts("${v19?base+".js":SF_URL}");}catch(e){postMessage("LOADFAIL");}`;
-try{eng=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"}))+(v19?"#"+encodeURIComponent(base+".wasm"):""));}
+if(eng||engFailed||engChecking)return;
+const v19=engTry<SF19.length,S19=v19?SF19[engTry]:null;
+if(v19&&!S19.ok){engChecking=true;const myTry=engTry;
+ fetch(S19.b+".wasm",{method:"HEAD"}).then(r=>{if(engTry!==myTry)return;engChecking=false;if(r.ok){S19.ok=1;startEngine();}else engFallback();}).catch(()=>{if(engTry!==myTry)return;engChecking=false;engFallback();});return;}
+engLoadingFull=!!(S19&&S19.full);engName=v19?"Stockfish 19"+(S19.full?"":" lite"):"Stockfish 10";
+const src=`try{importScripts("${v19?S19.b+".js":SF_URL}");}catch(e){postMessage("LOADFAIL");}`;
+try{eng=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"}))+(v19?"#"+encodeURIComponent(S19.b+".wasm"):""));}
 catch(e){engFallback();return;}
 eng.onerror=()=>engFallback();
-const myTry=engTry;if(v19)setTimeout(()=>{if(!engReady&&engTry===myTry)engFallback();},15000);
+const myTry=engTry;if(v19)setTimeout(()=>{if(!engReady&&engTry===myTry)engFallback();},S19.wait);
 eng.onmessage=e=>{
 const line=String(e.data);
 if(line==="LOADFAIL"){engFallback();return;}
 if(line==="uciok"){eng.postMessage("setoption name Skill Level value 20");eng.postMessage("isready");}
-else if(line==="readyok"){if(!engReady){engReady=true;readyRes();render();maybeBot();}}
+else if(line==="readyok"){if(!engReady){engReady=true;engLoadingFull=false;readyRes();render();maybeBot();}}
 else if(line.startsWith("info")&&pending){
 const m=line.match(/ score (cp|mate) (-?\d+)/),pv=line.match(/ pv (.+)$/);
 if(m&&pv&&!/ multipv [2-9]/.test(line)&&!/(upperbound|lowerbound)/.test(line))pending.info={kind:m[1],v:+m[2],pv:pv[1].trim().split(/\s+/)};
@@ -15235,7 +15244,8 @@ addEventListener("hashchange",routeHash);setTimeout(routeHash,0);
 // ---- Subscription lock (Stripe, through the Check license server) ----
 // Fill these two in to turn the lock on. Leave them empty and Check stays unlocked.
 const CHECK_API="https://check-license.fuchendeonze.workers.dev";   // your license server, e.g. "https://check-license.yourname.workers.dev"
-const CHECK_BUY="https://buy.stripe.com/4gM9AM7FPa1Zg99eIjeQM0d";   // your Stripe Payment Link with the 7-day free trial
+// Players start the trial on the website, where they sign in with Google first and then pay.
+const CHECK_BUY="https://check-chess.pages.dev/";   // your Stripe Payment Link with the 7-day free trial
 (()=>{
 if(!CHECK_API||window.claude)return;
 const LK="checkLicense",DAY=864e5;

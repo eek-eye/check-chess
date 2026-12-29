@@ -11,7 +11,7 @@ Check is a chess analysis tool. Play against Stockfish, review your games, and e
 - `play.html`: the chess analysis app.
 - `Check.html`: standalone build of `play.html` with the openings data inlined.
 - `openings.json`, `openings-list.json`, `openings-data.js`, `openings-list-data.js`: openings data.
-- `firebase-config.js` and `firestore.rules`: optional saved-data sign-in inside the chess panel.
+- `firebase-config.js` and `firestore.rules`: Google sign-in inside the online chess panel, saving each player's games to Firestore.
 - Google sign-in before checkout on the landing page uses `CHECK_FIREBASE` in `index.html` (Firebase project `check-chess`).
 - `check-license-worker.js`: Cloudflare Worker that verifies Stripe subscriptions and issues license keys.
 

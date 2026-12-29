@@ -1,15 +1,9 @@
-// Google sign-in for Check uses Firebase.
-// 1. Create a project at https://console.firebase.google.com
-// 2. Authentication > Sign-in method > turn on Google
-// 3. Firestore Database > Create database
-// 4. Project settings > Your apps > Web app > copy the firebaseConfig values below
+// Google sign-in for Check uses Firebase (project check-chess).
+// This is the public Firebase web app config. Firestore security rules protect saved games.
 // Leave it as null to keep sign-in turned off.
-window.CHECK_FIREBASE = null;
-/* Example:
 window.CHECK_FIREBASE = {
-  apiKey: "...",
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project",
-  appId: "..."
+  apiKey: "AIzaSyCN0UBpkaJTeF73vS09Vn-SuRW9ceCthNc",
+  authDomain: "check-chess.firebaseapp.com",
+  projectId: "check-chess",
+  appId: "1:404759331482:web:ab1dc686fe68b63067d523"
 };
-*/

@@ -15280,9 +15280,10 @@ st.textContent=`#lock{position:fixed;inset:0;z-index:9999;background:#0e0e0f;col
 document.head.appendChild(st);
 const ov=document.createElement("div");ov.id="lock";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Activate Check");
 const googleOnline=!!(window.CHECK_AUTH&&window.CHECK_AUTH.online);
+const appDesktop=!googleOnline&&!!window.checkNative;
 const GICO='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
-ov.innerHTML=`<div class="lb"><h2>Activate Check</h2><p>${googleOnline?"Sign in with the Google account you used to buy Check, or paste your license key.":"Paste the license key you got after starting your free trial."}</p>
-${googleOnline?`<button class="gbtn" id="lkGoogle" type="button">${GICO}Sign in with Google</button><div class="or">or paste your license key</div>`:(window.checkNative?`<p class="offlineNote">To sign in with Google, <a href="https://check-chess.pages.dev/play.html" target="_blank" rel="noopener">open the online panel in your browser</a>. Paste your license key below to unlock this desktop app.</p>`:`<p class="offlineNote">To unlock with your Google account, open <a href="https://check-chess.pages.dev/play.html" target="_blank" rel="noopener">https://check-chess.pages.dev/play.html</a> and sign in there. Your license key still works in this downloaded file.</p>`)}
+ov.innerHTML=`<div class="lb"><h2>Activate Check</h2><p>${(googleOnline||appDesktop)?"Sign in with the Google account you used to buy Check, or paste your license key.":"Paste the license key you got after starting your free trial."}</p>
+${googleOnline?`<button class="gbtn" id="lkGoogle" type="button">${GICO}Sign in with Google</button><div class="or">or paste your license key</div>`:(appDesktop?`<button class="gbtn" id="lkAppGoogle" type="button">${GICO}Sign in with Google</button><div id="lkAppWait" class="offlineNote" style="display:none;align-items:center;justify-content:space-between;gap:10px"><span>Finish signing in in your browser…</span><button type="button" id="lkAppCancel" style="min-height:32px;padding:0 12px;background:#3c3a37;color:#e8e6e3;font-size:13px">Cancel</button></div><div class="or">or paste your license key</div>`:`<p class="offlineNote">To unlock with your Google account, open <a href="https://check-chess.pages.dev/play.html" target="_blank" rel="noopener">https://check-chess.pages.dev/play.html</a> and sign in there. Your license key still works in this downloaded file.</p>`)}
 <input id="lkKey" placeholder="CHK-..." spellcheck="false" autocomplete="off" aria-label="License key">
 <div class="row"><button class="go" id="lkGo">Activate</button>${CHECK_BUY?`<a class="b" href="${CHECK_BUY}" target="_blank" rel="noopener">Start 7-day free trial</a>`:""}</div>
 <div class="lkm" id="lkMsg" aria-live="polite"></div>
@@ -15352,6 +15353,58 @@ const prev=get();
 if(prev.ok&&Date.now()-prev.at<7*DAY){hide();return true;}
 show();say("Couldn't reach the license server. Check your internet connection and try again.","bad");return false;
 }}
+async function activateAppToken(appToken,silent){
+if(!appToken)return false;
+try{
+const r=await fetch(CHECK_API.replace(/\/$/,"")+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({appToken,device:deviceId()})});
+const d=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error("http");
+if(d.ok){const cur=get();put({...cur,appToken,ok:true,at:Date.now(),status:d.status,via:"google-app"});hide();return true;}
+const cur=get();put({...cur,appToken,ok:false,at:Date.now(),status:d.status,via:"google-app"});show();
+say(d.status==="canceled"||d.status==="none"?"This subscription has ended. Start a new one to keep using Check.":d.status==="past_due"||d.status==="unpaid"?"Your last payment didn't go through. Update your card on the Check website.":"Sign in with Google again to unlock Check.","bad");
+return false;
+}catch(e){
+const cur=get();if(cur.ok&&Date.now()-cur.at<7*DAY){hide();return true;}
+show();if(!silent)say("Couldn't reach the license server. Check your internet connection and try again.","bad");
+return false;}}
+
+let appPollTimer=null,appPollNonce="";
+function stopAppSignIn(msg,cls){
+if(appPollTimer){clearInterval(appPollTimer);appPollTimer=null;}
+appPollNonce="";
+const b=document.getElementById("lkAppGoogle");if(b)b.disabled=false;
+const w=document.getElementById("lkAppWait");if(w)w.style.display="none";
+if(msg!=null)say(msg,cls||"");
+}
+function startAppSignIn(){
+stopAppSignIn("");
+const a=new Uint8Array(24);crypto.getRandomValues(a);
+const nonce=[...a].map(b=>b.toString(16).padStart(2,"0")).join("");
+appPollNonce=nonce;
+const b=document.getElementById("lkAppGoogle");if(b)b.disabled=true;
+const w=document.getElementById("lkAppWait");if(w)w.style.display="flex";
+const url="https://check-chess.pages.dev/app-login.html?n="+encodeURIComponent(nonce);
+window.open(url,"_blank","noopener");
+const deadline=Date.now()+5*60*1000;
+const poll=async()=>{
+if(appPollNonce!==nonce)return;
+if(Date.now()>deadline){stopAppSignIn("Sign-in timed out. Click Sign in with Google to try again.","bad");return;}
+try{
+const r=await fetch(CHECK_API.replace(/\/$/,"")+"/app-claim",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nonce,deviceId:deviceId()})});
+const d=await r.json().catch(()=>({}));
+if(appPollNonce!==nonce)return;
+if(r.ok&&d.ok&&d.appToken){
+put({appToken:d.appToken,ok:true,at:Date.now(),status:d.status||"active",via:"google-app",email:d.email||""});
+stopAppSignIn("");hide();return;
+}
+if(r.status===410||d.status==="used"||d.status==="expired"){
+stopAppSignIn("That sign-in link expired or was already used. Click Sign in with Google to try again.","bad");return;
+}
+}catch(e){}
+};
+appPollTimer=setInterval(poll,2000);
+}
+
 ov.addEventListener("click",e=>{
 const g=e.target.closest&&e.target.closest("#lkGoogle");
 if(g){const b=document.getElementById("lkGoogle");if(b)b.disabled=true;
@@ -15361,24 +15414,33 @@ if(u)unlockWithGoogle(u,false).finally(done);
 else if(window.CHECK_AUTH)Promise.resolve(window.CHECK_AUTH.signIn()).finally(done);
 else done();
 return;}
+const ag=e.target.closest&&e.target.closest("#lkAppGoogle");
+if(ag){startAppSignIn();return;}
+const ac=e.target.closest&&e.target.closest("#lkAppCancel");
+if(ac){stopAppSignIn("");return;}
 if(e.target.id==="lkGo")activate($("lkKey").value);
 if(e.target.id==="lkPortal"){e.preventDefault();const k=($("lkKey").value||get().key||"").trim();if(!k){say("Paste your license key first.","bad");return;}window.open(CHECK_API.replace(/\/$/,"")+"/portal?key="+encodeURIComponent(k),"_blank","noopener");}});
 ov.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lkKey")activate(e.target.value);});
 const s=get();
 if(s.via==="google"&&s.ok){hide();}
+else if(s.via==="google-app"&&s.appToken){
+if(s.ok&&Date.now()-s.at<3*DAY){hide();activateAppToken(s.appToken,true);}
+else{show();activateAppToken(s.appToken,true);}
+}
 else if(s.ok&&s.key&&Date.now()-s.at<3*DAY){activate(s.key,true);}   // recently confirmed: open now, re-check quietly
-else{show();if(s.key&&s.via!=="google")activate(s.key,true);}
+else{show();if(s.key&&s.via!=="google"&&s.via!=="google-app")activate(s.key,true);}
 if(window.CHECK_AUTH&&googleOnline){
 window.CHECK_AUTH.on(u=>{
 if(u)unlockWithGoogle(u,true);
-else{const cur=get();if(cur.via==="google")return;if(cur.ok&&cur.key)activate(cur.key,true);}
+else{const cur=get();if(cur.via==="google"||cur.via==="google-app")return;if(cur.ok&&cur.key)activate(cur.key,true);}
 });
 }
 setInterval(()=>{
 const u=window.CHECK_AUTH&&window.CHECK_AUTH.user;
-const k=get().key;
+const cur=get();
 if(u&&googleOnline)unlockWithGoogle(u,true);
-else if(k&&get().via!=="google")activate(k,true);
+else if(cur.via==="google-app"&&cur.appToken)activateAppToken(cur.appToken,true);
+else if(cur.key&&cur.via!=="google"&&cur.via!=="google-app")activate(cur.key,true);
 },6*36e5);  // re-check every 6 hours
 })();
 let lastLearn="open";function learnMode(m){lastLearn=m;for(const [k,id] of [["open","secOpen"],["mg","secMg"],["eg","secEg"],["trap","secTrap"]]){const el=$(id);if(!el)continue;if(el.parentNode&&el.parentNode.id==="lpEmbed")continue;el.classList.toggle("hidden",k!==m);}}

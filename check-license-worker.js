@@ -33,6 +33,8 @@ export default {
       if (url.pathname === "/activate") return await activate(url, env);
       if (url.pathname === "/check" && req.method === "POST") return await check(req, env);
       if (url.pathname === "/reset-device" && req.method === "POST") return await resetDevice(req, env);
+      if (url.pathname === "/app-link" && req.method === "POST") return await appLink(req, env);
+      if (url.pathname === "/app-claim" && req.method === "POST") return await appClaim(req, env);
       if (url.pathname === "/account" && req.method === "POST") return await account(req, env);
       if (url.pathname === "/portal" && req.method === "POST") return await portalForAccount(req, env);
       if (url.pathname === "/portal") return await portal(url, env);
@@ -101,6 +103,19 @@ async function readKey(key, env) {
   if (!m) return null;
   const customer = "cus_" + m[1];
   return (await sign(customer, env.LICENSE_SECRET)) === m[2] ? customer : null;
+}
+async function makeAppToken(customer, device, env) {
+  const devTag = (await keyHash(device)).slice(0, 12);
+  const sig = await sign("appg:" + customer + ":" + device, env.LICENSE_SECRET);
+  return "CHKG-" + customer.replace(/^cus_/, "") + "-" + devTag + "-" + sig;
+}
+async function readAppToken(token, device, env) {
+  const m = /^CHKG-([A-Za-z0-9]+)-([a-f0-9]{12})-([A-Za-z0-9_-]{24})$/.exec(String(token || "").trim());
+  if (!m || !DEVICE_RE.test(String(device || ""))) return null;
+  const customer = "cus_" + m[1];
+  const devTag = (await keyHash(device)).slice(0, 12);
+  if (devTag !== m[2]) return null;
+  return (await sign("appg:" + customer + ":" + device, env.LICENSE_SECRET)) === m[3] ? customer : null;
 }
 
 // ---- Subscription lookup with product check & pagination ----
@@ -190,12 +205,19 @@ async function bindDevice(env, key, device) {
 // ---- /check: called by the panel ----
 async function check(req, env) {
   const body = await req.json().catch(() => ({}));
+  const device = body && typeof body.device === "string" ? body.device.trim() : "";
+  if (body && typeof body === "object" && typeof body.appToken === "string" && body.appToken.trim()) {
+    const appCust = await readAppToken(body.appToken, device, env);
+    if (!appCust) return json({ ok: false, status: "invalid_key" });
+    const st = await subStatus(appCust, env);
+    if (st.error) return json({ error: "stripe_unavailable" }, 502);
+    return json({ ok: st.ok, status: st.status, trial_end: st.trial_end });
+  }
   const key = body && typeof body === "object" ? body.key : null;
   const customer = await readKey(key, env);
   if (!customer) return json({ ok: false, status: "invalid_key" });
   const st = await subStatus(customer, env);
   if (st.error) return json({ error: "stripe_unavailable" }, 502);
-  const device = body && typeof body.device === "string" ? body.device.trim() : "";
   // Older downloaded panels do not send a device id. Let those checks through without binding,
   // so people who already activated are not locked out before they update.
   if (st.ok && DEVICE_RE.test(device)) {
@@ -224,6 +246,87 @@ async function resetDevice(req, env) {
   const id = "k:" + (await keyHash(key));
   await env.CHECK_REDEMPTIONS.put(id, JSON.stringify({ device, nonce: crypto.randomUUID(), at: Date.now(), reset: true }));
   return json({ ok: true });
+}
+
+// ---- Desktop app browser-handoff Google sign-in (/app-link & /app-claim) ----
+const NONCE_RE = /^[A-Za-z0-9_-]{24,96}$/;
+const APP_LINK_TTL_SEC = 600;
+const RL = new Map();
+function rateLimited(req, bucket, limit, windowMs = 60000) {
+  const ip = (req.headers.get("CF-Connecting-IP") || req.headers.get("X-Forwarded-For") || "local").split(",")[0].trim();
+  const k = bucket + ":" + ip;
+  const now = Date.now();
+  let rec = RL.get(k);
+  if (!rec || now - rec.t > windowMs) rec = { t: now, n: 0 };
+  rec.n++;
+  RL.set(k, rec);
+  if (RL.size > 5000) {
+    for (const [rk, rv] of RL) if (now - rv.t > windowMs) RL.delete(rk);
+  }
+  return rec.n > limit;
+}
+
+async function appLink(req, env) {
+  if (rateLimited(req, "app-link", 20)) return json({ ok: false, error: "rate_limited" }, 429);
+  const body = await req.json().catch(() => ({}));
+  const nonce = body && typeof body.nonce === "string" ? body.nonce.trim() : "";
+  if (!NONCE_RE.test(nonce)) return json({ ok: false, error: "bad_nonce" }, 400);
+  const u = await verifyIdToken(body && body.idToken, env);
+  if (!u) return json({ ok: false, status: "signed_out" }, 401);
+  const found = await customerFor(u, env);
+  if (found.error) return json({ error: "stripe_unavailable" }, 502);
+  if (!found.customer) return json({ ok: false, status: "none", email: u.email || "" });
+  const st = await subStatus(found.customer, env);
+  if (st.error) return json({ error: "stripe_unavailable" }, 502);
+  if (!st.ok) return json({ ok: false, status: st.status, email: u.email || "" });
+  if (!env.CHECK_REDEMPTIONS) return json({ error: "redemption_unavailable" }, 502);
+  const h = await keyHash(nonce);
+  const used = await env.CHECK_REDEMPTIONS.get("app-used:" + h);
+  if (used) return json({ ok: false, status: "used" }, 410);
+  const rec = {
+    customer: found.customer,
+    status: st.status,
+    trial_end: st.trial_end,
+    email: u.email || "",
+    uid: u.uid || "",
+    exp: Date.now() + APP_LINK_TTL_SEC * 1000,
+  };
+  await env.CHECK_REDEMPTIONS.put("app-link:" + h, JSON.stringify(rec), { expirationTtl: APP_LINK_TTL_SEC });
+  return json({ ok: true, status: st.status, trial_end: st.trial_end, email: u.email || "" });
+}
+
+async function appClaim(req, env) {
+  if (rateLimited(req, "app-claim", 60)) return json({ ok: false, status: "rate_limited" }, 429);
+  const body = await req.json().catch(() => ({}));
+  const nonce = body && typeof body.nonce === "string" ? body.nonce.trim() : "";
+  if (!NONCE_RE.test(nonce)) return json({ ok: false, status: "bad_nonce" }, 400);
+  const rawDev = body && (typeof body.deviceId === "string" ? body.deviceId : typeof body.device === "string" ? body.device : "");
+  const device = rawDev.trim();
+  if (!DEVICE_RE.test(device)) return json({ ok: false, status: "bad_device" }, 400);
+  if (!env.CHECK_REDEMPTIONS) return json({ error: "redemption_unavailable" }, 502);
+  const h = await keyHash(nonce);
+  const linkKey = "app-link:" + h;
+  const usedKey = "app-used:" + h;
+  const raw = await env.CHECK_REDEMPTIONS.get(linkKey);
+  if (!raw) {
+    const used = await env.CHECK_REDEMPTIONS.get(usedKey);
+    if (used) return json({ ok: false, status: "used" }, 410);
+    return json({ ok: false, status: "pending" });
+  }
+  await env.CHECK_REDEMPTIONS.delete(linkKey);
+  await env.CHECK_REDEMPTIONS.put(usedKey, "1", { expirationTtl: APP_LINK_TTL_SEC });
+  let rec = null;
+  try { rec = JSON.parse(raw); } catch (e) { rec = null; }
+  if (!rec || !rec.customer) return json({ ok: false, status: "expired" }, 410);
+  if (typeof rec.exp === "number" && Date.now() > rec.exp) return json({ ok: false, status: "expired" }, 410);
+  const appToken = await makeAppToken(rec.customer, device, env);
+  return json({
+    ok: true,
+    status: rec.status || "active",
+    trial_end: rec.trial_end || null,
+    email: rec.email || "",
+    appToken,
+  });
 }
 
 // ---- /portal: manage or cancel the subscription ----

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in to Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="firebase-config.js"></script>
+<style>
+:root{--bg:#0e0e0f;--card:#171719;--line:#2a2a2e;--ink:#f3f1ea;--muted:#a8a49c;--accent:#81b64c;--red:#b52328;--bad:#f87171;--ok:#86efac}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:32px 28px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.mark{width:38px;height:38px;border-radius:9px;background:#1d2129;display:grid;place-items:center;flex:none}
+.mark span{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font:400 20px/28px Anton,Impact,sans-serif;text-align:center}
+.brand b{font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+h1{font:700 26px/1.15 Inter,system-ui,sans-serif;margin:0 0 10px}
+p{color:var(--muted);margin:0 0 18px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;background:#fff;color:#1f1f1f;border:0;border-radius:6px;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}
+.gbtn:hover{background:#f1f1f1}
+.gbtn:disabled{opacity:.6;cursor:default}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:6px;font:700 15px Inter,system-ui,sans-serif;border:0;cursor:pointer;text-decoration:none;background:var(--accent);color:#fff;width:100%}
+.btn.sec{background:#2c2c30;color:var(--ink);margin-top:10px}
+.status{min-height:1.5em;margin-top:14px;font-size:14px}
+.status.ok{color:var(--ok)}
+.status.bad{color:var(--bad)}
+.small{font-size:13px;color:#8b8987;margin-top:18px;margin-bottom:0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="mark"><span>C</span></div><b>Check</b></div>
+  <h1 id="title">Sign in to the Check app</h1>
+  <p id="desc">Sign in with the Google account you used for your Check subscription to unlock the desktop app.</p>
+  <div id="actions">
+    <button class="gbtn" id="gBtn" type="button">
+      <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Continue with Google
+    </button>
+  </div>
+  <div id="noSub" class="hidden">
+    <a class="btn" href="https://check-chess.pages.dev/">Start 7-day free trial</a>
+    <button class="btn sec" id="switchBtn" type="button">Try a different Google account</button>
+  </div>
+  <div class="status" id="msg" aria-live="polite"></div>
+  <p class="small">You can close this tab after the Check app unlocks.</p>
+</main>
+<script>
+(()=>{
+const API="https://check-license.fuchendeonze.workers.dev";
+const NONCE_RE=/^[A-Za-z0-9_-]{24,96}$/;
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+const $=id=>document.getElementById(id);
+const nonce=(new URLSearchParams(location.search).get("n")||"").trim();
+const say=(t,c)=>{const m=$("msg");m.textContent=t||"";m.className="status"+(c?" "+c:"");};
+const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+
+if(!NONCE_RE.test(nonce)){
+  $("title").textContent="Sign-in link invalid";
+  $("desc").textContent="This sign-in link is missing or expired. Click Sign in with Google inside the Check app to start again.";
+  $("actions").classList.add("hidden");
+  return;
+}
+
+const cfg=window.CHECK_FIREBASE;
+if(!cfg||!cfg.apiKey){
+  say("Google sign-in isn't configured on this page.","bad");
+  $("gBtn").disabled=true;
+  return;
+}
+
+let auth=null,linking=false,done=false;
+
+async function linkUser(u){
+  if(!u||linking||done)return;
+  linking=true;
+  $("gBtn").disabled=true;
+  $("noSub").classList.add("hidden");
+  say("Checking your Check subscription…");
+  try{
+    const idToken=await u.getIdToken(true);
+    const res=await fetch(API+"/app-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken,nonce})});
+    const d=await res.json().catch(()=>({}));
+    if(res.ok&&d.ok){
+      done=true;
+      $("title").textContent="You're signed in";
+      $("desc").textContent="Signed in as "+(d.email||u.email||"your Google account")+". Return to the Check app — it will unlock automatically.";
+      $("actions").classList.add("hidden");
+      $("noSub").classList.add("hidden");
+      say("You're signed in. Return to the Check app.","ok");
+      return;
+    }
+    if(res.status===410||d.status==="used"){
+      $("title").textContent="Link already used";
+      $("desc").textContent="This sign-in link has already been used. Click Sign in with Google inside the Check app to get a new one.";
+      $("actions").classList.add("hidden");
+      say("This sign-in link was already used.","bad");
+      return;
+    }
+    if(res.status===401){
+      $("gBtn").disabled=false;
+      say("Please sign in with Google again.","bad");
+      return;
+    }
+    if(!res.ok){
+      $("gBtn").disabled=false;
+      say("Couldn't reach the license server. Please try again.","bad");
+      return;
+    }
+    // No active subscription
+    $("title").textContent="No active subscription";
+    $("desc").textContent="Signed in as "+(d.email||u.email||"this Google account")+", but there is no active Check subscription on this account.";
+    $("actions").classList.add("hidden");
+    $("noSub").classList.remove("hidden");
+    say("Start a 7-day free trial or try another Google account.","bad");
+  }catch(e){
+    $("gBtn").disabled=false;
+    say("Couldn't reach the license server. Check your internet connection and try again.","bad");
+  }finally{
+    linking=false;
+  }
+}
+
+async function doGoogle(forceSelect){
+  if(!auth)return;
+  say("");
+  $("gBtn").disabled=true;
+  const prov=new firebase.auth.GoogleAuthProvider();
+  if(forceSelect)prov.setCustomParameters({prompt:"select_account"});
+  try{
+    const cred=await auth.signInWithPopup(prov);
+    if(cred&&cred.user)await linkUser(cred.user);
+  }catch(e){
+    $("gBtn").disabled=false;
+    if(e&&e.code==="auth/popup-blocked")auth.signInWithRedirect(prov);
+    else if(e&&e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")say("Sign-in didn't work: "+(e.message||"unknown error"),"bad");
+  }
+}
+
+$("gBtn").onclick=()=>doGoogle(false);
+$("switchBtn").onclick=async()=>{
+  try{await auth.signOut();}catch(e){}
+  $("noSub").classList.add("hidden");
+  $("actions").classList.remove("hidden");
+  $("title").textContent="Sign in to the Check app";
+  $("desc").textContent="Choose the Google account you used for your Check subscription.";
+  doGoogle(true);
+};
+
+(async()=>{
+  try{
+    await load(FB+"firebase-app-compat.js");
+    await load(FB+"firebase-auth-compat.js");
+    if(!firebase.apps.length)firebase.initializeApp(cfg);
+    auth=firebase.auth();
+    auth.onAuthStateChanged(u=>{if(u&&!done)linkUser(u);});
+  }catch(e){
+    say("Couldn't load Google sign-in. Check your internet connection.","bad");
+    $("gBtn").disabled=true;
+  }
+})();
+})();
+</script>
+</body>
+</html>

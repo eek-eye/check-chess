@@ -270,8 +270,10 @@ open(`<span class="pill">${a.status==="trialing"?"Free trial"+(until?" until "+e
 <div class="key" id="aKey">${esc(a.key||"")}</div><div class="row"><button class="lnk" id="aCopy">Copy license key</button></div>
 <a class="btn" href="play.html" id="aOpen">Open my panel</a>
 <div class="row"><a class="lnk" href="Check.html" download id="aDl">Download Check</a></div>
-<div class="row"><button class="lnk" id="aPortal">Manage or cancel subscription</button><button class="lnk" id="aOut">Sign out</button></div>`);
+<div class="row"><button class="lnk" id="aReset">Reset key to this device</button><button class="lnk" id="aPortal">Manage or cancel subscription</button><button class="lnk" id="aOut">Sign out</button></div><p class="small" id="aResetMsg"></p>`);
 $("aCopy").onclick=()=>navigator.clipboard.writeText(a.key||"").then(()=>$("aCopy").textContent="Copied");
+function deviceId(){const K="checkDevice";let id="";try{id=localStorage.getItem(K)||"";}catch(e){}if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)){const a=new Uint8Array(16);crypto.getRandomValues(a);id=[...a].map(b=>b.toString(16).padStart(2,"0")).join("");try{localStorage.setItem(K,id);}catch(e){}}return id;}
+const rb=$("aReset");if(rb)rb.onclick=async()=>{const msg=$("aResetMsg");rb.disabled=true;if(msg)msg.textContent="Resetting…";try{const tok=await user.getIdToken();const r=await fetch(CHECK_API+"/reset-device",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:tok,device:deviceId()})});const d=await r.json().catch(()=>({}));if(msg)msg.textContent=r.ok&&d.ok?"Done. Your license key can now be used on this device. The device that used it before will need Google sign-in.":"Couldn't reset the key. Try again.";}catch(e){if(msg)msg.textContent="Couldn't reset the key. Check your internet connection and try again.";}rb.disabled=false;};
 $("aPortal").onclick=async()=>{try{const tok=await user.getIdToken();const r=await (await fetch(CHECK_API+"/portal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:tok})})).json();if(r.url)location.href=r.url;}catch(e){}};}
 const o=$("aOut");if(o)o.onclick=async()=>{await firebase.auth().signOut();close();};}
 async function proceed(){

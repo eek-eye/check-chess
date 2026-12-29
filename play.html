@@ -7513,17 +7513,40 @@ ${googleOnline?`<button class="gbtn" id="lkGoogle" type="button">${GICO}Sign in 
 const show=()=>{if(!ov.isConnected)document.body.appendChild(ov);const k=get().key;if(k)$("lkKey").value=k;};
 const hide=()=>{ov.remove();};
 const say=(t,c)=>{const m=document.getElementById("lkMsg");if(m){m.textContent=t;m.className="lkm "+(c||"");}};
+function deviceId(){
+const K="checkDevice";
+let id="";try{id=localStorage.getItem(K)||"";}catch(e){}
+if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)){
+const a=new Uint8Array(16);crypto.getRandomValues(a);
+id=[...a].map(b=>b.toString(16).padStart(2,"0")).join("");
+try{localStorage.setItem(K,id);}catch(e){}}
+return id;}
 async function verify(key){
-const r=await fetch(CHECK_API.replace(/\/$/,"")+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});
-if(!r.ok)throw new Error("http");return r.json();}
+const r=await fetch(CHECK_API.replace(/\/$/,"")+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key,device:deviceId()})});
+const data=await r.json().catch(()=>({}));
+if(r.status===403&&data&&data.status==="already_redeemed")return data;
+if(!r.ok)throw new Error("http");
+return data;}
 async function activate(key,silent){
 key=(key||"").trim();if(!key){say("Paste your license key first.","bad");return;}
 if(!silent)say("Checking your key…");
 try{const r=await verify(key);
-if(r.ok){put({key,ok:true,at:Date.now(),status:r.status});hide();return true;}
+if(r.ok){put({key,ok:true,at:Date.now(),status:r.status,via:"key"});hide();return true;}
 put({key,ok:false,at:Date.now(),status:r.status});show();
+if(r.status==="already_redeemed"){showRedeemed();return false;}
 say(r.status==="invalid_key"?"That key isn't right. Check that you copied all of it.":r.status==="canceled"||r.status==="none"?"This subscription has ended. Start a new one to keep using Check.":r.status==="past_due"||r.status==="unpaid"?"Your last payment didn't go through. Update your card in Manage subscription.":"This subscription isn't active.","bad");return false;}
 catch(e){const s=get();if(s.ok&&Date.now()-s.at<7*DAY){hide();return true;}show();say("Couldn't reach the license server. Check your internet connection and try again.","bad");return false;}}
+function showRedeemed(){
+const m=document.getElementById("lkMsg");if(!m)return;
+m.className="lkm bad";m.textContent="";
+const t=document.createElement("span");
+t.textContent="This key has already been redeemed on another device. Sign in with Google to open your panel.";
+m.appendChild(t);
+if(!googleOnline){
+m.appendChild(document.createElement("br"));
+const a=document.createElement("a");a.href="https://check-chess.pages.dev/play.html";a.textContent="Open the online panel";
+m.appendChild(a);
+}}
 function showNoSub(email,status){
 const m=document.getElementById("lkMsg");if(!m)return;
 m.className="lkm bad";m.textContent="";
@@ -7565,19 +7588,20 @@ if(e.target.id==="lkGo")activate($("lkKey").value);
 if(e.target.id==="lkPortal"){e.preventDefault();const k=($("lkKey").value||get().key||"").trim();if(!k){say("Paste your license key first.","bad");return;}window.open(CHECK_API.replace(/\/$/,"")+"/portal?key="+encodeURIComponent(k),"_blank","noopener");}});
 ov.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lkKey")activate(e.target.value);});
 const s=get();
-if(s.ok&&s.key&&Date.now()-s.at<3*DAY){activate(s.key,true);}   // recently confirmed: open now, re-check quietly
-else{show();if(s.key)activate(s.key,true);}
+if(s.via==="google"&&s.ok){hide();}
+else if(s.ok&&s.key&&Date.now()-s.at<3*DAY){activate(s.key,true);}   // recently confirmed: open now, re-check quietly
+else{show();if(s.key&&s.via!=="google")activate(s.key,true);}
 if(window.CHECK_AUTH&&googleOnline){
 window.CHECK_AUTH.on(u=>{
 if(u)unlockWithGoogle(u,true);
-else{const cur=get();if(cur.ok&&cur.key)activate(cur.key,true);}
+else{const cur=get();if(cur.via==="google")return;if(cur.ok&&cur.key)activate(cur.key,true);}
 });
 }
 setInterval(()=>{
 const u=window.CHECK_AUTH&&window.CHECK_AUTH.user;
 const k=get().key;
 if(u&&googleOnline)unlockWithGoogle(u,true);
-else if(k)activate(k,true);
+else if(k&&get().via!=="google")activate(k,true);
 },6*36e5);  // re-check every 6 hours
 })();
 let lastLearn="open";function learnMode(m){lastLearn=m;for(const [k,id] of [["open","secOpen"],["mg","secMg"],["eg","secEg"],["trap","secTrap"]]){const el=$(id);if(!el)continue;if(el.parentNode&&el.parentNode.id==="lpEmbed")continue;el.classList.toggle("hidden",k!==m);}}

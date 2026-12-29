@@ -32,6 +32,7 @@ export default {
     try {
       if (url.pathname === "/activate") return await activate(url, env);
       if (url.pathname === "/check" && req.method === "POST") return await check(req, env);
+      if (url.pathname === "/reset-device" && req.method === "POST") return await resetDevice(req, env);
       if (url.pathname === "/account" && req.method === "POST") return await account(req, env);
       if (url.pathname === "/portal" && req.method === "POST") return await portalForAccount(req, env);
       if (url.pathname === "/portal") return await portal(url, env);
@@ -159,14 +160,70 @@ async function activate(url, env) {
     <p class="small">Open Check.html, paste the key when it asks, and press Activate.</p>`);
 }
 
+// ---- One-time key redemption (Cloudflare KV CHECK_REDEMPTIONS) ----
+// The first device that successfully checks a key is recorded. Later checks from another device are rejected.
+// Only a SHA-256 hash of the key is stored, never the key itself.
+const DEVICE_RE = /^[A-Za-z0-9_-]{16,80}$/;
+async function keyHash(key) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(key).trim()));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function readRecord(raw) {
+  if (!raw) return null;
+  try { const o = JSON.parse(raw); return o && typeof o.device === "string" ? o : null; } catch (e) { return null; }
+}
+// Returns "ok", "already_redeemed", or "unavailable".
+async function bindDevice(env, key, device) {
+  if (!env.CHECK_REDEMPTIONS) return "unavailable";
+  const id = "k:" + (await keyHash(key));
+  const existing = readRecord(await env.CHECK_REDEMPTIONS.get(id));
+  if (existing) return existing.device === device ? "ok" : "already_redeemed";
+  const nonce = crypto.randomUUID();
+  await env.CHECK_REDEMPTIONS.put(id, JSON.stringify({ device, nonce, at: Date.now() }));
+  // KV has no compare-and-swap. Read back: if two first redemptions raced, only the write that remains wins.
+  const stored = readRecord(await env.CHECK_REDEMPTIONS.get(id));
+  if (!stored) return "unavailable";
+  if (stored.device === device) return "ok";
+  return "already_redeemed";
+}
+
 // ---- /check: called by the panel ----
 async function check(req, env) {
   const body = await req.json().catch(() => ({}));
-  const customer = await readKey(body && typeof body === "object" ? body.key : null, env);
+  const key = body && typeof body === "object" ? body.key : null;
+  const customer = await readKey(key, env);
   if (!customer) return json({ ok: false, status: "invalid_key" });
   const st = await subStatus(customer, env);
   if (st.error) return json({ error: "stripe_unavailable" }, 502);
+  const device = body && typeof body.device === "string" ? body.device.trim() : "";
+  // Older downloaded panels do not send a device id. Let those checks through without binding,
+  // so people who already activated are not locked out before they update.
+  if (st.ok && DEVICE_RE.test(device)) {
+    const bound = await bindDevice(env, key, device);
+    if (bound === "unavailable") return json({ error: "redemption_unavailable" }, 502);
+    if (bound === "already_redeemed") return json({ ok: false, status: "already_redeemed" }, 403);
+  }
   return json({ ok: st.ok, status: st.status, trial_end: st.trial_end });
+}
+
+// ---- /reset-device: signed-in subscriber moves the key binding to this browser ----
+async function resetDevice(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const u = await verifyIdToken(body && body.idToken, env);
+  if (!u) return json({ error: "signed_out" }, 401);
+  const device = body && typeof body.device === "string" ? body.device.trim() : "";
+  if (!DEVICE_RE.test(device)) return json({ error: "bad_device" }, 400);
+  const found = await customerFor(u, env);
+  if (found.error) return json({ error: "stripe_unavailable" }, 502);
+  if (!found.customer) return json({ error: "no_customer" }, 404);
+  const st = await subStatus(found.customer, env);
+  if (st.error) return json({ error: "stripe_unavailable" }, 502);
+  if (!st.ok) return json({ ok: false, status: st.status }, 403);
+  if (!env.CHECK_REDEMPTIONS) return json({ error: "redemption_unavailable" }, 502);
+  const key = await makeKey(found.customer, env);
+  const id = "k:" + (await keyHash(key));
+  await env.CHECK_REDEMPTIONS.put(id, JSON.stringify({ device, nonce: crypto.randomUUID(), at: Date.now(), reset: true }));
+  return json({ ok: true });
 }
 
 // ---- /portal: manage or cancel the subscription ----

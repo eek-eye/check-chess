@@ -5539,8 +5539,8 @@ $("navPlay").disabled=n<1||!!train;if(train){["navFirst","navPrev","navNext","na
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 // ---- Stockfish ----
-// Stockfish 19 (stockfish.js lite, single-threaded WASM, ~1.7 MB), from jsDelivr then unpkg. Falls back to Stockfish 10 if WebAssembly or both downloads fail.
-const SF19=["https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single","https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single"];
+// Stockfish 19 (stockfish.js lite, single-threaded WASM, ~1.7 MB), from unpkg then jsDelivr. Falls back to Stockfish 10 if WebAssembly or both downloads fail.
+const SF19=["https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single","https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single"];
 const SF_URL="https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js";
 let engName="Stockfish 19",engTry=typeof WebAssembly==="object"?0:SF19.length;if(engTry)engName="Stockfish 10";
 let eng=null,engReady=false,engFailed=false,thinking=false,token=0,readyRes,readyRej;

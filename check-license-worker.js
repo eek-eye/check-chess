@@ -288,6 +288,8 @@ async function appLink(req, env) {
     status: st.status,
     trial_end: st.trial_end,
     email: u.email || "",
+    name: u.name || "",
+    picture: u.picture || "",
     uid: u.uid || "",
     exp: Date.now() + APP_LINK_TTL_SEC * 1000,
   };
@@ -325,6 +327,8 @@ async function appClaim(req, env) {
     status: rec.status || "active",
     trial_end: rec.trial_end || null,
     email: rec.email || "",
+    name: rec.name || "",
+    picture: rec.picture || "",
     appToken,
   });
 }
@@ -382,7 +386,8 @@ async function verifyIdToken(token, env) {
   }
   const now = Math.floor(Date.now() / 1000), pid = env.FIREBASE_PROJECT_ID;
   if (!ok || claims.aud !== pid || claims.iss !== "https://securetoken.google.com/" + pid || typeof claims.sub !== "string" || !claims.sub || claims.sub.length > 128 || claims.exp < now || claims.iat > now + 300) return null;
-  return { uid: claims.sub, email: typeof claims.email === "string" ? claims.email : "", emailVerified: !!claims.email_verified };
+  const picture = typeof claims.picture === "string" && claims.picture.startsWith("https://") ? claims.picture : "";
+  return { uid: claims.sub, email: typeof claims.email === "string" ? claims.email : "", emailVerified: !!claims.email_verified, name: typeof claims.name === "string" ? claims.name : "", picture };
 }
 
 async function customerFor(u, env) {

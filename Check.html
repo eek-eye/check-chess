@@ -15201,7 +15201,7 @@ window.__vfx=()=>({items:V?V.items.length:0,shown:[...shownOpenings],editing:!!e
 const SYNC=["chessPuzzles","chessBoardGames","chessStats","chessLessons","chessLineProgress","chessBoardUser","chessBoardSite"];
 const cfg=window.CHECK_FIREBASE,web=/^https?:$/.test(location.protocol);
 const btn=$("gIn"),box=$("acct"),msg=$("acctMsg");
-const say=t=>{msg.textContent=t;msg.classList.toggle("hidden",!t);};
+const say=t=>{if(window.checkNative)t="";msg.textContent=t;msg.classList.toggle("hidden",!t);};
 const FB="https://www.gstatic.com/firebasejs/10.12.2/";
 const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
 let auth=null,db=null,uid=null,timer=null,pulling=false;
@@ -15234,7 +15234,7 @@ $("gOut").onclick=()=>auth.signOut();
 }
 async function start(){
 if(auth)return true;
-if(!cfg||!cfg.apiKey||!web){if(window.checkNative){window.open("https://check-chess.pages.dev/play.html","_blank","noopener");say("Opened the online panel in your browser for Google sign-in.");}else say("To sign in with Google, open the online panel at https://check-chess.pages.dev/play.html. Your license key still works here.");return false;}
+if(!cfg||!cfg.apiKey||!web){if(window.checkNative){return false;}else say("To sign in with Google, open the online panel at https://check-chess.pages.dev/play.html. Your license key still works here.");return false;}
 try{await load(FB+"firebase-app-compat.js");await Promise.all([load(FB+"firebase-auth-compat.js"),load(FB+"firebase-firestore-compat.js")]);}
 catch(e){say("Couldn't load Google sign-in. Check your internet connection.");emitAuth(null);return false;}
 firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
@@ -15263,8 +15263,9 @@ const CHECK_BUY="https://check-chess.pages.dev/";   // your Stripe Payment Link 
 (()=>{
 if(!CHECK_API||window.claude)return;
 const LK="checkLicense",DAY=864e5;
+let desktopAuthEpoch=0,drawDesktopAccount=()=>{};
 const get=()=>{try{return JSON.parse(localStorage.getItem(LK))||{};}catch(e){return {};}};
-const put=o=>{try{localStorage.setItem(LK,JSON.stringify(o));}catch(e){}};
+const put=o=>{try{localStorage.setItem(LK,JSON.stringify(o));}catch(e){}drawDesktopAccount();};
 const st=document.createElement("style");
 st.textContent=`#lock{position:fixed;inset:0;z-index:9999;background:#0e0e0f;color:#f3f1ea;display:grid;place-items:center;padding:24px;font:16px/1.5 Inter,system-ui,sans-serif}
 #lock .lb{width:min(440px,100%)}#lock h2{font:800 34px/1.05 Inter,system-ui,sans-serif;margin:0 0 8px}#lock p{color:#bab9b7;margin:0 0 16px}
@@ -15307,13 +15308,15 @@ if(!r.ok)throw new Error("http");
 return data;}
 async function activate(key,silent){
 key=(key||"").trim();if(!key){say("Paste your license key first.","bad");return;}
+const epoch=desktopAuthEpoch;
 if(!silent)say("Checking your key…");
 try{const r=await verify(key);
+if(epoch!==desktopAuthEpoch)return false;
 if(r.ok){put({key,ok:true,at:Date.now(),status:r.status,via:"key"});hide();return true;}
 put({key,ok:false,at:Date.now(),status:r.status});show();
 if(r.status==="already_redeemed"){showRedeemed();return false;}
 say(r.status==="invalid_key"?"That key isn't right. Check that you copied all of it.":r.status==="canceled"||r.status==="none"?"This subscription has ended. Start a new one to keep using Check.":r.status==="past_due"||r.status==="unpaid"?"Your last payment didn't go through. Update your card in Manage subscription.":"This subscription isn't active.","bad");return false;}
-catch(e){const s=get();if(s.ok&&Date.now()-s.at<7*DAY){hide();return true;}show();say("Couldn't reach the license server. Check your internet connection and try again.","bad");return false;}}
+catch(e){if(epoch!==desktopAuthEpoch)return false;const s=get();if(s.ok&&Date.now()-s.at<7*DAY){hide();return true;}show();say("Couldn't reach the license server. Check your internet connection and try again.","bad");return false;}}
 function showRedeemed(){
 const m=document.getElementById("lkMsg");if(!m)return;
 m.className="lkm bad";m.textContent="";
@@ -15355,15 +15358,18 @@ show();say("Couldn't reach the license server. Check your internet connection an
 }}
 async function activateAppToken(appToken,silent){
 if(!appToken)return false;
+const epoch=desktopAuthEpoch;
 try{
 const r=await fetch(CHECK_API.replace(/\/$/,"")+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({appToken,device:deviceId()})});
 const d=await r.json().catch(()=>({}));
+if(epoch!==desktopAuthEpoch)return false;
 if(!r.ok)throw new Error("http");
 if(d.ok){const cur=get();put({...cur,appToken,ok:true,at:Date.now(),status:d.status,via:"google-app"});hide();return true;}
 const cur=get();put({...cur,appToken,ok:false,at:Date.now(),status:d.status,via:"google-app"});show();
 say(d.status==="canceled"||d.status==="none"?"This subscription has ended. Start a new one to keep using Check.":d.status==="past_due"||d.status==="unpaid"?"Your last payment didn't go through. Update your card on the Check website.":"Sign in with Google again to unlock Check.","bad");
 return false;
 }catch(e){
+if(epoch!==desktopAuthEpoch)return false;
 const cur=get();if(cur.ok&&Date.now()-cur.at<7*DAY){hide();return true;}
 show();if(!silent)say("Couldn't reach the license server. Check your internet connection and try again.","bad");
 return false;}}
@@ -15394,7 +15400,7 @@ const r=await fetch(CHECK_API.replace(/\/$/,"")+"/app-claim",{method:"POST",head
 const d=await r.json().catch(()=>({}));
 if(appPollNonce!==nonce)return;
 if(r.ok&&d.ok&&d.appToken){
-put({appToken:d.appToken,ok:true,at:Date.now(),status:d.status||"active",via:"google-app",email:d.email||""});
+put({appToken:d.appToken,ok:true,at:Date.now(),status:d.status||"active",via:"google-app",email:d.email||"",name:typeof d.name==="string"?d.name:"",picture:typeof d.picture==="string"?d.picture:""});
 stopAppSignIn("");hide();return;
 }
 if(r.status===410||d.status==="used"||d.status==="expired"){
@@ -15442,6 +15448,89 @@ if(u&&googleOnline)unlockWithGoogle(u,true);
 else if(cur.via==="google-app"&&cur.appToken)activateAppToken(cur.appToken,true);
 else if(cur.key&&cur.via!=="google"&&cur.via!=="google-app")activate(cur.key,true);
 },6*36e5);  // re-check every 6 hours
+if(window.checkNative){
+const abox=$("acct"),amsg=$("acctMsg");
+const clearSignInMsg=()=>{if(amsg){amsg.textContent="";amsg.classList.add("hidden");}};
+clearSignInMsg();
+const ast=document.createElement("style");
+ast.textContent="#acct.appacct{z-index:50}"+
+"#acct #acctAppProfile{display:flex;align-items:center;gap:8px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}"+
+"#acct #acctAppProfile:focus-visible{outline:2px solid #81b64c;outline-offset:3px}"+
+"#acctAppMenu{position:absolute;top:calc(100% + 8px);right:0;min-width:240px;box-sizing:border-box;padding:8px;background:#1b1a17;color:#f3f1ea;border:1px solid #3c3a37;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.45);text-align:left}"+
+"#acctAppInfo{padding:8px 10px 10px;margin-bottom:6px;border-bottom:1px solid #3c3a37;font-size:13px;color:#bab9b7;overflow-wrap:anywhere;max-width:280px}"+
+"#acctAppInfo b{display:block;max-width:none;margin-bottom:3px}"+
+"#acctAppMenu button{display:block;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:5px;background:transparent;color:#f3f1ea;text-align:left;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}"+
+"#acctAppMenu button:hover,#acctAppMenu button:focus-visible{background:#3c3a37;outline:none}";
+document.head.appendChild(ast);
+abox.classList.add("appacct");
+let lastAccount="";
+const setMenu=open=>{const m=$("acctAppMenu"),p=$("acctAppProfile");if(m)m.classList.toggle("hidden",!open);if(p)p.setAttribute("aria-expanded",open?"true":"false");};
+drawDesktopAccount=()=>{
+clearSignInMsg();
+const cur=get();
+const google=cur.ok&&(cur.via==="google-app"||cur.via==="google");
+const active=!!(cur.ok&&(google||cur.key));
+const email=google&&typeof cur.email==="string"?cur.email:"";
+const name=google?((typeof cur.name==="string"&&cur.name)||email||"Player"):"Activated with license key";
+const picture=google&&typeof cur.picture==="string"&&cur.picture.startsWith("https://")?cur.picture:"";
+const signature=JSON.stringify([active,!!google,name,email,picture]);
+if(signature===lastAccount)return;
+lastAccount=signature;
+abox.replaceChildren();
+if(!active)return;
+const profile=document.createElement("button");
+profile.type="button";profile.id="acctAppProfile";
+profile.setAttribute("aria-haspopup","menu");profile.setAttribute("aria-expanded","false");profile.setAttribute("aria-controls","acctAppMenu");
+profile.title=email||"Account options";
+const initial=()=>{const av=document.createElement("span");av.className="av";av.textContent=[...name][0]||"P";return av;};
+if(google){
+if(picture){
+const img=document.createElement("img");img.src=picture;img.alt="";img.referrerPolicy="no-referrer";
+img.onerror=()=>img.replaceWith(initial());
+profile.appendChild(img);
+}else profile.appendChild(initial());
+const label=document.createElement("b");label.textContent=name;label.title=email;profile.appendChild(label);
+}else{
+const label=document.createElement("span");label.textContent="Activated with license key";profile.appendChild(label);
+}
+const menu=document.createElement("div");menu.id="acctAppMenu";menu.className="hidden";
+const info=document.createElement("div");info.id="acctAppInfo";
+const kind=document.createElement("b");kind.textContent=google?"Signed in with Google":"Activated with license key";info.appendChild(kind);
+if(email){const em=document.createElement("span");em.textContent=email;info.appendChild(em);}
+menu.appendChild(info);
+const items=document.createElement("div");items.setAttribute("role","menu");items.setAttribute("aria-label","Account");
+const manage=document.createElement("button");manage.type="button";manage.id="acctAppManage";manage.setAttribute("role","menuitem");manage.textContent="Manage subscription";
+items.appendChild(manage);menu.appendChild(items);
+const signout=document.createElement("button");signout.type="button";signout.id="acctAppOut";signout.className="small";signout.textContent="Sign out";
+abox.append(profile,signout,menu);
+profile.onclick=()=>setMenu(menu.classList.contains("hidden"));
+manage.onclick=()=>{
+setMenu(false);
+const now=get();
+let api=CHECK_API;while(api.endsWith("/"))api=api.slice(0,-1);
+const url=now.key&&!google?api+"/portal?key="+encodeURIComponent(now.key):"https://check-chess.pages.dev/";
+window.open(url,"_blank","noopener");
+};
+signout.onclick=()=>{
+desktopAuthEpoch++;
+stopAppSignIn("");
+try{
+for(const storage of [localStorage,sessionStorage]){
+for(const k of [LK,"appToken","checkAppToken","checkAppProfile"])storage.removeItem(k);
+}
+}catch(e){}
+show();
+$("lkKey").value="";
+say("");
+clearSignInMsg();
+drawDesktopAccount();
+};
+};
+document.addEventListener("click",e=>{if(!abox.contains(e.target))setMenu(false);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=$("acctAppMenu");if(m&&!m.classList.contains("hidden")){setMenu(false);const p=$("acctAppProfile");if(p)p.focus();}}});
+drawDesktopAccount();
+}
+
 })();
 let lastLearn="open";function learnMode(m){lastLearn=m;for(const [k,id] of [["open","secOpen"],["mg","secMg"],["eg","secEg"],["trap","secTrap"]]){const el=$(id);if(!el)continue;if(el.parentNode&&el.parentNode.id==="lpEmbed")continue;el.classList.toggle("hidden",k!==m);}}
 // ---- Learn pages (openings / middlegame / endgame / traps) ----

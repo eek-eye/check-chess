@@ -5,6 +5,7 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const { spawn } = require("child_process");
+const { installUpdates, attachUpdateUi } = require("./updater");
 
 const EXE = process.platform === "win32" ? "stockfish.exe" : "stockfish";
 
@@ -43,6 +44,7 @@ function createWindow() {
     },
   });
   win.loadFile(path.join(__dirname, "app", "index.html"));
+  attachUpdateUi(win);
 
   // External links (including Google sign-in on the online panel and subscription links) open in the player's default browser.
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -102,7 +104,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("second-instance", () => {
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
-  app.whenReady().then(createWindow);
+  app.whenReady().then(() => { createWindow(); installUpdates(() => win); });
   app.on("before-quit", stopEngine);
   app.on("window-all-closed", () => app.quit());
 }

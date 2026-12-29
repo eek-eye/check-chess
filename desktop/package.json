@@ -1,7 +1,7 @@
 {
   "name": "check-chess",
   "productName": "Check",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Check: chess training with Stockfish 19",
   "homepage": "https://check-chess.pages.dev",
   "author": {
@@ -25,7 +25,8 @@
       "main.js",
       "preload.js",
       "app/**",
-      "build/icon.png"
+      "build/icon.png",
+      "updater.js"
     ],
     "extraResources": [
       {
@@ -49,7 +50,8 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Check"
+      "shortcutName": "Check",
+      "artifactName": "Check-Setup-${version}.${ext}"
     },
     "linux": {
       "target": [
@@ -65,10 +67,24 @@
           "to": "engine"
         }
       ]
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "eek-eye",
+        "repo": "check-chess",
+        "releaseType": "release"
+      }
+    ],
+    "portable": {
+      "artifactName": "Check-${version}-portable.${ext}"
     }
   },
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

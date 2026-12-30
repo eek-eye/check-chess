@@ -1,7 +1,7 @@
 {
   "name": "check-chess",
   "productName": "Check",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Check: chess training with Stockfish 19",
   "homepage": "https://check-chess.pages.dev",
   "author": {
@@ -29,7 +29,8 @@
       "updater.js",
       "splash.html",
       "build/splash.png",
-      "leela.js"
+      "leela.js",
+      "build/icon.ico"
     ],
     "extraResources": [
       {
@@ -42,7 +43,7 @@
         "nsis",
         "portable"
       ],
-      "icon": "build/icon.png",
+      "icon": "build/icon.ico",
       "extraResources": [
         {
           "from": "engine/windows",
@@ -55,7 +56,10 @@
       "include": "build/installer.nsh",
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "Check",
-      "artifactName": "Check-Setup-${version}.${ext}"
+      "artifactName": "Check-Setup-${version}.${ext}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
     },
     "linux": {
       "target": [

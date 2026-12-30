@@ -80,7 +80,7 @@ function createWindow() {
     title: "Check",
     show: false,
     backgroundColor: "#1d2129",
-    icon: path.join(__dirname, "build", "icon.png"),
+    icon: path.join(__dirname, "build", process.platform === "win32" ? "icon.ico" : "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),

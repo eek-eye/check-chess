@@ -3,3 +3,6 @@ dist/
 app/index.html
 engine/windows/stockfish.exe
 engine/linux/stockfish
+engine/*/lc0/
+*.pb.gz
+licenses/lc0-*source*.zip

@@ -1,0 +1,23 @@
+STOCKFISH SOURCE CODE
+=====================
+
+This app ships the Stockfish 19 chess engine (official release). Its complete
+source code is available at no charge:
+
+  1. Included with this app (if present): Stockfish-sf_19-source.zip,
+     in this folder.
+
+  2. Attached to every Check desktop release:
+     https://github.com/eek-eye/check-chess/releases
+
+  3. From the Stockfish project:
+     Release:  https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
+     Source:   https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.zip
+     Neural networks used by the engine:
+               https://github.com/official-stockfish/networks
+
+WRITTEN OFFER
+For at least three years after you received this copy of Check, the Check
+team will provide the complete corresponding source code of the Stockfish
+version included in it, at no charge, to anyone who asks. Contact us through
+https://check-chess.pages.dev.

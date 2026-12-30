@@ -1,11 +1,72 @@
-Check includes Stockfish, a free chess engine.
+CHECK — THIRD-PARTY NOTICES
+===========================
 
-Stockfish is free software licensed under the GNU General Public License,
-version 3 (GPLv3). Copyright (C) the Stockfish developers.
-Source code: https://github.com/official-stockfish/Stockfish
-Website:     https://stockfishchess.org
+STOCKFISH (chess engine)
+------------------------
+Check includes Stockfish 19, a free and open-source chess engine.
+Copyright (C) the Stockfish developers (see the AUTHORS file in the
+Stockfish source code).
 
-A copy of the GPLv3 license (Copying.txt, included with every Stockfish
-download) is provided in this folder.
+Stockfish is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3 of the License. Stockfish is distributed WITHOUT ANY
+WARRANTY. The full license is in Copying.txt in this folder.
 
-Chess piece images: Colin M. L. Burnett (cburnett), used under a free license.
+Version shipped in this app: Stockfish 19 (official release, unmodified
+binary from https://stockfishchess.org/download/).
+
+Complete corresponding source code — see SOURCE-CODE.txt in this folder.
+
+Check is a separate program that talks to Stockfish over the standard UCI
+protocol. Check is not made by, affiliated with, or endorsed by the
+Stockfish project.
+
+OTHER COMPONENTS
+----------------
+- Chess pieces: "cburnett" set by Colin M. L. Burnett — GNU GPL v2 or later.
+- Opening names and lines, puzzles: Lichess databases — CC0 (public domain).
+- 3D board: three.js r188 — MIT License (see three.js-LICENSE.txt).
+- Browser fallback engine: stockfish.js (Stockfish 19 / Stockfish 10),
+  GNU GPL v3 — https://github.com/nmrugg/stockfish.js
+
+
+LEELA CHESS ZERO (Lc0)
+---------------------
+Check includes Leela Chess Zero v0.32.1 as an optional second engine in the
+desktop app. Copyright (C) the LCZero Authors.
+
+Lc0 is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. The full license is in Copying.txt in this folder.
+
+Additional permission under GNU GPL version 3 section 7:
+The source files of Lc0 with the exception of the BLAS, OpenCL and SYCL
+backends (all files in the blas, opencl and sycl sub-directories) have
+the following additional permission, as allowed under GNU GPL version 3
+section 7:
+
+If you modify this Program, or any covered work, by linking or
+combining it with NVIDIA Corporation's libraries from the NVIDIA CUDA
+Toolkit and the NVIDIA CUDA Deep Neural Network library (or a
+modified version of those libraries), containing parts covered by the
+terms of the respective license agreement, the licensors of this
+Program grant you additional permission to convey the resulting work.
+
+Windows build: official lc0 v0.32.1 windows-cpu-dnnl release, which also
+includes oneDNN (Apache License 2.0; see DNNL-LICENSE in engine/windows/lc0)
+and mimalloc (MIT; see mimalloc-LICENSE in that folder).
+
+Linux build: lc0 v0.32.1 built from source with the BLAS backend, linked
+with OpenBLAS (BSD 3-Clause) and the GCC runtime library libgfortran
+(GPL v3 with the GCC Runtime Library Exception).
+
+Network: t1-256x10-distilled-swa-2432500.pb.gz, from the Leela Chess Zero
+network storage (https://storage.lczero.org/files/networks-contrib/).
+The Windows lc0 package also contains the network 791556.pb.gz. If more
+than one network is present, Check uses the largest one.
+Lc0 networks are provided by the Leela Chess Zero project for use with Lc0.
+
+Source code for Lc0 v0.32.1:
+https://github.com/LeelaChessZero/lc0/archive/refs/tags/v0.32.1.zip
+and attached to the Check desktop release on GitHub.

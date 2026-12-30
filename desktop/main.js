@@ -6,6 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const { spawn } = require("child_process");
 const { installUpdates, attachUpdateUi } = require("./updater");
+require("./leela").setupLeela();
 
 const EXE = process.platform === "win32" ? "stockfish.exe" : "stockfish";
 

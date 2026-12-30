@@ -1,7 +1,7 @@
 {
   "name": "check-chess",
   "productName": "Check",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Check: chess training with Stockfish 19",
   "homepage": "https://check-chess.pages.dev",
   "author": {
@@ -28,7 +28,8 @@
       "build/icon.png",
       "updater.js",
       "splash.html",
-      "build/splash.png"
+      "build/splash.png",
+      "leela.js"
     ],
     "extraResources": [
       {

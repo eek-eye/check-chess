@@ -772,6 +772,41 @@ body.d3 #board3d.fadeout{opacity:0;transition:opacity .26s ease}
 .pscb p small{display:block;color:#9a9893;font-size:13px;margin-top:2px}
 .pscb .psbtn{margin-top:auto;padding-top:6px}
 .pscb .psbtn button{flex:1}
+/* Credits & licenses */
+.lcbox{width:min(700px,100%)}
+.lcbody p{color:#d8d6d0;font-size:14px;line-height:1.55;margin:0 0 10px}
+.lcbody a{color:#8fb8ff}
+.lclist{margin:0 0 10px;padding-left:18px;color:#d8d6d0;font-size:14px;line-height:1.6}
+.lclist li{margin-bottom:6px}
+.lcdet{margin:6px 0 12px}
+.lcdet summary{cursor:pointer;color:#e8e6e1;font-weight:700;font-size:14px}
+.lcdet pre{white-space:pre-wrap;max-height:320px;overflow:auto;background:#151412;border:1px solid #ffffff12;border-radius:8px;padding:12px;color:#c9c7c1;font:12px/1.45 ui-monospace,Consolas,monospace;margin-top:8px}
+.lcin{display:inline-block;margin:0 0 0 6px}
+.snav .snav-credit{margin-top:auto;background:none;border:0;color:#8a8883;font:600 12.5px Inter,system-ui,sans-serif;text-align:left;padding:8px 12px;cursor:pointer;border-radius:6px}
+.snav .snav-credit:hover{color:#e8e6e1;background:#ffffff0a}
+@media(max-width:899px){.snav .snav-credit{margin-top:0}}
+.tbtn{background:none;border:0;padding:0;color:#8fb8ff;font:inherit;text-decoration:underline;cursor:pointer}
+/* Terms of Use page */
+.tspage{position:fixed;inset:0;z-index:215;background:#0d0d0e;overflow-y:auto}
+.tspage.hidden{display:none!important}
+.tsx{position:fixed;right:22px;top:18px;width:44px;height:44px;border-radius:50%;border:0;background:#1d1d1f;color:#cfcdc7;font-size:20px;cursor:pointer;z-index:2}
+.tsx:hover{background:#2a2a2d;color:#fff}
+.tsdoc{max-width:720px;margin:0 auto;padding:56px 24px 80px;color:#d9d7d1;font:15.5px/1.65 Inter,system-ui,sans-serif}
+.tsdoc h1{font:400 clamp(34px,5vw,48px)/1.1 Anton,Impact,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#fff;margin:0 0 8px}
+.tsdoc .tsdate{color:#8f8d87;font-size:14px;margin:0 0 24px}
+.tsdoc h2{font:800 20px/1.3 Inter,system-ui,sans-serif;color:#fff;margin:34px 0 10px}
+.tsdoc p{margin:0 0 12px}
+.tsdoc b{color:#f1efe9}
+.tsdoc ul,.tsdoc ol{margin:0 0 14px;padding-left:22px}
+.tsdoc li{margin-bottom:6px}
+.tsdoc a{color:#8fb8ff}
+.tstable{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:14px}
+.tstable th,.tstable td{border:1px solid #ffffff1a;padding:8px 10px;text-align:left;vertical-align:top}
+.tstable th{background:#18181a;color:#fff;font-weight:700}
+.tsback{margin-top:34px}
+.tsback button{min-height:42px;padding:0 20px;border-radius:8px;border:1px solid #ffffff26;background:#1d1d1f;color:#fff;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+.tsback button:hover{background:#2a2a2d}
+.snav .snav-terms{margin-top:0}
 /* Hint: highlight the piece to move */
 html body .sq.hintsq{box-shadow:inset 0 0 0 4px #f5c542,inset 0 0 22px rgba(245,197,66,.7)!important;animation:hintp 1.1s ease-in-out infinite}
 @keyframes hintp{50%{box-shadow:inset 0 0 0 4px #ffe08a,inset 0 0 30px rgba(255,224,138,.9)}}
@@ -795,7 +830,7 @@ html body .sq.hintsq{box-shadow:inset 0 0 0 4px #f5c542,inset 0 0 22px rgba(245,
 </style>
 </head>
 <body>
-<nav class="snav" aria-label="Main"><button class="snav-i ptab" data-tab="moves" id="snPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8e6e1" stroke="#2a2926" stroke-width="1" d="M12 3a3 3 0 0 0-1.9 5.3A4 4 0 0 0 8.6 14c-1.6.8-3.1 2.8-3.1 6h13c0-3.2-1.5-5.2-3.1-6a4 4 0 0 0-1.5-5.7A3 3 0 0 0 12 3z"/><path fill="#d9a066" d="M2.5 15.5c1.5-1.2 3.3-1.4 4.6-.6l2.6 1.6c.6.4.4 1.3-.3 1.3H7.6l2.6 1.1c.5.2.5 1-.1 1.1H5.6c-1.3 0-2.4-.6-3.1-1.6z"/></svg><span>Play</span></button><div class="snav-grp" id="pzGrp"><button class="ptab snav-i" data-tab="puzzles"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f28c38" d="M10 3a2.5 2.5 0 0 1 2.5 2.5V6H17a1 1 0 0 1 1 1v4.5h.5a2.5 2.5 0 0 1 0 5H18V20a1 1 0 0 1-1 1h-4v-1a2.5 2.5 0 0 0-5 0v1H4a1 1 0 0 1-1-1v-4h1a2.5 2.5 0 0 0 0-5H3V7a1 1 0 0 1 1-1h3.5v-.5A2.5 2.5 0 0 1 10 3z"/></svg><span>Puzzles</span></button><div class="flyout" role="menu"><button data-pzt="mix" role="menuitem"><span class="fi">🧩</span>Solve puzzles</button><button data-pzt="mateIn1" role="menuitem"><span class="fi">♚</span>Mate in 1</button><button data-pzt="mateIn2" role="menuitem"><span class="fi">♛</span>Mate in 2</button><button data-pzt="fork" role="menuitem"><span class="fi">🍴</span>Forks</button><button data-pzt="pin" role="menuitem"><span class="fi">📌</span>Pins</button><button data-pzt="sacrifice" role="menuitem"><span class="fi">💥</span>Sacrifices</button><button data-pzt="endgame" role="menuitem"><span class="fi">👑</span>Endgames</button></div></div><div class="snav-grp"><button class="ptab snav-i" data-tab="openings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4aa3e8" d="M12 3 1 8.5 12 14l9-4.5V16h2V8.5z"/><path fill="#2f7fc4" d="M5.5 12.2V16c0 1.9 2.9 3.5 6.5 3.5s6.5-1.6 6.5-3.5v-3.8L12 15.5z"/></svg><span>Learn</span></button><div class="flyout" role="menu"><button data-learn="open" role="menuitem"><span class="fi">📚</span>Openings</button><button data-learn="mg" role="menuitem"><span class="fi">⚔️</span>Middlegame</button><button data-learn="eg" role="menuitem"><span class="fi">👑</span>Endgame</button><button data-learn="trap" role="menuitem"><span class="fi">🪤</span>Traps</button></div></div><button class="snav-i snav-x" id="snTheme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8c46a" d="M12 2.5C6.7 2.5 2.5 6.6 2.5 11.6c0 5 4 9.4 8.6 9.4 1.4 0 2.2-.9 2.2-2 0-.6-.3-1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7h2.2c3 0 5.3-2.3 5.3-5.2 0-4.2-4.2-6.8-9.5-6.8z"/><circle cx="7.3" cy="11" r="1.6" fill="#e0434b"/><circle cx="10" cy="7" r="1.6" fill="#4aa3e8"/><circle cx="14.6" cy="7" r="1.6" fill="#46bd88"/><circle cx="17.4" cy="10.6" r="1.6" fill="#a073dc"/></svg><span>Themes</span></button></nav><div id="thDlg" class="thdlg hidden" role="dialog" aria-modal="true" aria-label="Themes"><div class="thbox"><div class="thhead"><b>Themes</b><button class="thx" id="thX" type="button" aria-label="Close">✕</button></div><div class="thbody"><h3>Board</h3><div class="thgrid" id="thBoards"></div><h3>Pieces</h3><div class="thgrid" id="thPieces"></div></div></div></div>
+<nav class="snav" aria-label="Main"><button class="snav-i ptab" data-tab="moves" id="snPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8e6e1" stroke="#2a2926" stroke-width="1" d="M12 3a3 3 0 0 0-1.9 5.3A4 4 0 0 0 8.6 14c-1.6.8-3.1 2.8-3.1 6h13c0-3.2-1.5-5.2-3.1-6a4 4 0 0 0-1.5-5.7A3 3 0 0 0 12 3z"/><path fill="#d9a066" d="M2.5 15.5c1.5-1.2 3.3-1.4 4.6-.6l2.6 1.6c.6.4.4 1.3-.3 1.3H7.6l2.6 1.1c.5.2.5 1-.1 1.1H5.6c-1.3 0-2.4-.6-3.1-1.6z"/></svg><span>Play</span></button><div class="snav-grp" id="pzGrp"><button class="ptab snav-i" data-tab="puzzles"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f28c38" d="M10 3a2.5 2.5 0 0 1 2.5 2.5V6H17a1 1 0 0 1 1 1v4.5h.5a2.5 2.5 0 0 1 0 5H18V20a1 1 0 0 1-1 1h-4v-1a2.5 2.5 0 0 0-5 0v1H4a1 1 0 0 1-1-1v-4h1a2.5 2.5 0 0 0 0-5H3V7a1 1 0 0 1 1-1h3.5v-.5A2.5 2.5 0 0 1 10 3z"/></svg><span>Puzzles</span></button><div class="flyout" role="menu"><button data-pzt="mix" role="menuitem"><span class="fi">🧩</span>Solve puzzles</button><button data-pzt="mateIn1" role="menuitem"><span class="fi">♚</span>Mate in 1</button><button data-pzt="mateIn2" role="menuitem"><span class="fi">♛</span>Mate in 2</button><button data-pzt="fork" role="menuitem"><span class="fi">🍴</span>Forks</button><button data-pzt="pin" role="menuitem"><span class="fi">📌</span>Pins</button><button data-pzt="sacrifice" role="menuitem"><span class="fi">💥</span>Sacrifices</button><button data-pzt="endgame" role="menuitem"><span class="fi">👑</span>Endgames</button></div></div><div class="snav-grp"><button class="ptab snav-i" data-tab="openings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4aa3e8" d="M12 3 1 8.5 12 14l9-4.5V16h2V8.5z"/><path fill="#2f7fc4" d="M5.5 12.2V16c0 1.9 2.9 3.5 6.5 3.5s6.5-1.6 6.5-3.5v-3.8L12 15.5z"/></svg><span>Learn</span></button><div class="flyout" role="menu"><button data-learn="open" role="menuitem"><span class="fi">📚</span>Openings</button><button data-learn="mg" role="menuitem"><span class="fi">⚔️</span>Middlegame</button><button data-learn="eg" role="menuitem"><span class="fi">👑</span>Endgame</button><button data-learn="trap" role="menuitem"><span class="fi">🪤</span>Traps</button></div></div><button class="snav-i snav-x" id="snTheme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8c46a" d="M12 2.5C6.7 2.5 2.5 6.6 2.5 11.6c0 5 4 9.4 8.6 9.4 1.4 0 2.2-.9 2.2-2 0-.6-.3-1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7h2.2c3 0 5.3-2.3 5.3-5.2 0-4.2-4.2-6.8-9.5-6.8z"/><circle cx="7.3" cy="11" r="1.6" fill="#e0434b"/><circle cx="10" cy="7" r="1.6" fill="#4aa3e8"/><circle cx="14.6" cy="7" r="1.6" fill="#46bd88"/><circle cx="17.4" cy="10.6" r="1.6" fill="#a073dc"/></svg><span>Themes</span></button><button class="snav-credit" type="button" data-credits>Credits &amp; licenses</button><button class="snav-credit snav-terms" type="button" data-terms>Terms of Use</button></nav><div id="thDlg" class="thdlg hidden" role="dialog" aria-modal="true" aria-label="Themes"><div class="thbox"><div class="thhead"><b>Themes</b><button class="thx" id="thX" type="button" aria-label="Close">✕</button></div><div class="thbody"><h3>Board</h3><div class="thgrid" id="thBoards"></div><h3>Pieces</h3><div class="thgrid" id="thPieces"></div></div></div></div>
 <div class="acctbar"><form id="psForm" class="psearch" role="search" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="psInput" type="search" placeholder="Search Chess.com players" aria-label="Search Chess.com players" spellcheck="false" maxlength="40"></form><div id="acct" class="acct"><button id="gIn" class="small">Sign in with Google</button></div></div><div id="psDlg" class="psdlg hidden" role="dialog" aria-modal="true" aria-label="Chess.com player"><div class="psbox"><div class="pshead"><div id="psWho" class="pswho"></div><button class="thx" id="psX" type="button" aria-label="Close">✕</button></div><div id="psBody" class="psbody"></div></div></div>
 <div class="layout"><div class="col">
 <div class="top"><div class="ttl"><h1>Check</h1><div class="dimtog" role="group" aria-label="Board view"><button data-dim="2d" class="on">2D</button><button data-dim="3d">3D</button></div></div><div id="status">White to move</div></div>
@@ -836,6 +871,7 @@ html body .sq.hintsq{box-shadow:inset 0 0 0 4px #f5c542,inset 0 0 22px rgba(245,
 <section class="pane" data-pane="play">
 <div class="opts">
 <label>Opponent <select id="mode"><option value="sf">Stockfish (max strength)</option><option value="friend">Friend (same screen)</option></select></label>
+<label id="botEngWrap" class="hidden">Engine <select id="botEng"><option value="sf">Stockfish 19</option><option value="lc0">Leela Chess Zero</option></select></label>
 <label id="colorWrap">You play <select id="side"><option value="w">White</option><option value="b">Black</option></select></label>
 <label id="timeWrap">Think time <select id="think"><option value="1000">1 second</option><option value="3000" selected>3 seconds</option><option value="10000">10 seconds</option></select></label>
 <span id="jumpWrap" class="jump"><select id="jumpSide" aria-label="Side Stockfish takes over"><option value="b">Stockfish plays Black</option><option value="w">Stockfish plays White</option></select><button id="jumpIn" class="jumpbtn">Stockfish jumps in</button></span>
@@ -872,7 +908,7 @@ html body .sq.hintsq{box-shadow:inset 0 0 0 4px #f5c542,inset 0 0 22px rgba(245,
 <section class="pane hidden" data-pane="puzzles">
 <div class="bigrow"><button id="pzBtn" class="bigopen">Solve puzzles · 6 million+</button></div>
 <div class="pzopts"><label>Theme <select id="pzTheme"></select></label><label>Difficulty <select id="pzDiff"><option value="easiest">Easiest</option><option value="easier">Easier</option><option value="normal" selected>Normal</option><option value="harder">Harder</option><option value="hardest">Hardest</option></select></label></div>
-<p class="opnote" id="pzStat">Real positions from real games, from the free Lichess puzzle collection. Needs an internet connection.</p>
+<p class="opnote" id="pzStat">Real positions from real games. Needs an internet connection.</p>
 </section>
 
 <section class="pane hidden" data-pane="games">
@@ -913,10 +949,851 @@ Third-party components (kept here to meet their license terms):
 <footer class="notice" aria-label="Notices">
 <p class="ntitle">Educational use only</p>
 <p>Check is provided for personal learning and practice. It is not a competitive platform and is not affiliated with, endorsed by, or connected to Chess.com, Lichess, or the Stockfish project.</p>
-<p><b>Use the engine responsibly.</b> Stockfish analysis and AI-generated explanations are study aids and may be inaccurate. Do not use this tool, or any engine assistance, during live or rated games on any platform. Doing so violates fair-play rules and may result in account penalties.</p>
-<p>Games, progress and settings are stored in this browser. If you sign in with Google, they are also saved to your account so they follow you to other devices. “Explain with Check” sends that move’s position to Claude, an AI made by Anthropic, to write the explanation.</p>
-<p>By using this site, you agree to the <a class="tlink" href="https://claude.ai/artifact/3nSkQfGgA83ESFRJDEr9jx" target="_blank" rel="noopener">Terms of Use</a>.</p>
+<p><b>Use the engine responsibly.</b> Stockfish analysis and move explanations are study aids and may be inaccurate. Do not use this tool, or any engine assistance, during live or rated games on any platform. Doing so violates fair-play rules and may result in account penalties.</p>
+<p>Games, progress and settings are stored in this browser. If you sign in with Google, they are also saved to your account so they follow you to other devices.</p>
+<p><b>Chess engine:</b> Check uses Stockfish 19 by the Stockfish developers, free software under the GNU General Public License v3. <button type="button" class="tbtn" data-credits>Credits, licenses and source code</button></p>
+<p>By using this site, you agree to the <button type="button" class="tbtn" data-terms>Terms of Use</button>.</p>
 </footer>
+<div id="lcDlg" class="thdlg hidden" role="dialog" aria-modal="true" aria-label="Credits and licenses"><div class="thbox lcbox"><div class="thhead"><b>Credits &amp; licenses</b><button class="thx" id="lcX" type="button" aria-label="Close">✕</button></div><div class="thbody lcbody">
+<h3>Chess engine</h3>
+<p><b>Check uses Stockfish 19</b>, a free and open-source chess engine. Copyright © the Stockfish developers (see the AUTHORS file in the Stockfish source). Stockfish is free software: you can redistribute it and/or modify it under the terms of the <b>GNU General Public License, version 3</b>, as published by the Free Software Foundation. Stockfish comes with <b>no warranty</b>.</p>
+<p>Check is not made by, affiliated with, or endorsed by the Stockfish project.</p>
+<h3>Leela Chess Zero (desktop app)</h3>
+<p>The desktop app can also play you with <b>Leela Chess Zero (Lc0)</b>, a free and open-source neural-network chess engine. Copyright © the LCZero authors. Lc0 is free software under the <b>GNU General Public License, version 3</b> (with an additional permission for NVIDIA libraries), and comes with <b>no warranty</b>. Its neural network weights are made by the LCZero project and its contributors.</p>
+<ul class="lclist"><li><b>Lc0 v0.32.1:</b> <a href="https://github.com/LeelaChessZero/lc0/releases/tag/v0.32.1" target="_blank" rel="noopener">release page</a> · <a href="https://github.com/LeelaChessZero/lc0/archive/refs/tags/v0.32.1.zip" target="_blank" rel="noopener">download source (.zip)</a> · <a href="https://lczero.org/play/networks/bestnets/" target="_blank" rel="noopener">networks</a></li></ul>
+<p>Check is not made by, affiliated with, or endorsed by the LCZero project.</p>
+<h3>Stockfish source code</h3>
+<p>You can get the complete source code of the exact Stockfish versions Check uses, at no charge:</p>
+<ul class="lclist">
+<li><b>Desktop app — Stockfish 19 (official release, native engine):</b> <a href="https://github.com/official-stockfish/Stockfish/releases/tag/sf_19" target="_blank" rel="noopener">release page</a> · <a href="https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.zip" target="_blank" rel="noopener">download source (.zip)</a> · <a href="https://github.com/official-stockfish/networks" target="_blank" rel="noopener">neural networks</a></li>
+<li><b>Browser engine — Stockfish 19 (stockfish.js 19.0.1):</b> <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">source code</a> · <a href="https://www.npmjs.com/package/stockfish/v/19.0.1" target="_blank" rel="noopener">package 19.0.1</a></li>
+<li><b>Fallback — Stockfish 10 (stockfish.js 10.0.2):</b> <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">source code</a></li>
+</ul>
+<p>Check also offers a copy of this source code itself: for at least three years after you received Check, anyone can request it by contacting Check through <a href="https://check-chess.pages.dev" target="_blank" rel="noopener">check-chess.pages.dev</a>, and it is attached to every Check desktop release.</p>
+<details class="lcdet"><summary>Show the full GNU General Public License v3</summary><pre>                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU General Public License is a free, copyleft license for
+software and other kinds of works.
+
+  The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works.  By contrast,
+the GNU General Public License is intended to guarantee your freedom to
+share and change all versions of a program--to make sure it remains free
+software for all its users.  We, the Free Software Foundation, use the
+GNU General Public License for most of our software; it applies also to
+any other work released this way by its authors.  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+  To protect your rights, we need to prevent others from denying you
+these rights or asking you to surrender the rights.  Therefore, you have
+certain responsibilities if you distribute copies of the software, or if
+you modify it: responsibilities to respect the freedom of others.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must pass on to the recipients the same
+freedoms that you received.  You must make sure that they, too, receive
+or can get the source code.  And you must show them these terms so they
+know their rights.
+
+  Developers that use the GNU GPL protect your rights with two steps:
+(1) assert copyright on the software, and (2) offer you this License
+giving you legal permission to copy, distribute and/or modify it.
+
+  For the developers&#x27; and authors&#x27; protection, the GPL clearly explains
+that there is no warranty for this free software.  For both users&#x27; and
+authors&#x27; sake, the GPL requires that modified versions be marked as
+changed, so that their problems will not be attributed erroneously to
+authors of previous versions.
+
+  Some devices are designed to deny users access to install or run
+modified versions of the software inside them, although the manufacturer
+can do so.  This is fundamentally incompatible with the aim of
+protecting users&#x27; freedom to change the software.  The systematic
+pattern of such abuse occurs in the area of products for individuals to
+use, which is precisely where it is most unacceptable.  Therefore, we
+have designed this version of the GPL to prohibit the practice for those
+products.  If such problems arise substantially in other domains, we
+stand ready to extend this provision to those domains in future versions
+of the GPL, as needed to protect the freedom of users.
+
+  Finally, every program is threatened constantly by software patents.
+States should not allow patents to restrict development and use of
+software on general-purpose computers, but in those that do, we wish to
+avoid the special danger that patents applied to a free program could
+make it effectively proprietary.  To prevent this, the GPL assures that
+patents cannot be used to render the program non-free.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                       TERMS AND CONDITIONS
+
+  0. Definitions.
+
+  &quot;This License&quot; refers to version 3 of the GNU General Public License.
+
+  &quot;Copyright&quot; also means copyright-like laws that apply to other kinds of
+works, such as semiconductor masks.
+
+  &quot;The Program&quot; refers to any copyrightable work licensed under this
+License.  Each licensee is addressed as &quot;you&quot;.  &quot;Licensees&quot; and
+&quot;recipients&quot; may be individuals or organizations.
+
+  To &quot;modify&quot; a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of an
+exact copy.  The resulting work is called a &quot;modified version&quot; of the
+earlier work or a work &quot;based on&quot; the earlier work.
+
+  A &quot;covered work&quot; means either the unmodified Program or a work based
+on the Program.
+
+  To &quot;propagate&quot; a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy.  Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+  To &quot;convey&quot; a work means any kind of propagation that enables other
+parties to make or receive copies.  Mere interaction with a user through
+a computer network, with no transfer of a copy, is not conveying.
+
+  An interactive user interface displays &quot;Appropriate Legal Notices&quot;
+to the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License.  If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+  1. Source Code.
+
+  The &quot;source code&quot; for a work means the preferred form of the work
+for making modifications to it.  &quot;Object code&quot; means any non-source
+form of a work.
+
+  A &quot;Standard Interface&quot; means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+  The &quot;System Libraries&quot; of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form.  A
+&quot;Major Component&quot;, in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+  The &quot;Corresponding Source&quot; for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities.  However, it does not include the work&#x27;s
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work.  For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+  The Corresponding Source need not include anything that users
+can regenerate automatically from other parts of the Corresponding
+Source.
+
+  The Corresponding Source for a work in source code form is that
+same work.
+
+  2. Basic Permissions.
+
+  All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met.  This License explicitly affirms your unlimited
+permission to run the unmodified Program.  The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work.  This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+  You may make, run and propagate covered works that you do not
+convey, without conditions so long as your license otherwise remains
+in force.  You may convey covered works to others for the sole purpose
+of having them make modifications exclusively for you, or provide you
+with facilities for running those works, provided that you comply with
+the terms of this License in conveying all material for which you do
+not control copyright.  Those thus making or running the covered works
+for you must do so exclusively on your behalf, under your direction
+and control, on terms that prohibit them from making any copies of
+your copyrighted material outside their relationship with you.
+
+  Conveying under any other circumstances is permitted solely under
+the conditions stated below.  Sublicensing is not allowed; section 10
+makes it unnecessary.
+
+  3. Protecting Users&#x27; Legal Rights From Anti-Circumvention Law.
+
+  No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+  When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such circumvention
+is effected by exercising rights under this License with respect to
+the covered work, and you disclaim any intention to limit operation or
+modification of the work as a means of enforcing, against the work&#x27;s
+users, your or third parties&#x27; legal rights to forbid circumvention of
+technological measures.
+
+  4. Conveying Verbatim Copies.
+
+  You may convey verbatim copies of the Program&#x27;s source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+  You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+  5. Conveying Modified Source Versions.
+
+  You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under section
+    7.  This requirement modifies the requirement in section 4 to
+    &quot;keep intact all notices&quot;.
+
+    c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy.  This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged.  This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+  A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+&quot;aggregate&quot; if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation&#x27;s users
+beyond what the individual works permit.  Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+  6. Conveying Non-Source Forms.
+
+  You may convey a covered work in object code form under the terms
+of sections 4 and 5, provided that you also convey the
+machine-readable Corresponding Source under the terms of this License,
+in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the
+    Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source.  This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+
+    d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge.  You need not require recipients to copy the
+    Corresponding Source along with the object code.  If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source.  Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided
+    you inform other peers where the object code and Corresponding
+    Source of the work are being offered to the general public at no
+    charge under subsection 6d.
+
+  A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+  A &quot;User Product&quot; is either (1) a &quot;consumer product&quot;, which means any
+tangible personal property which is normally used for personal, family,
+or household purposes, or (2) anything designed or sold for incorporation
+into a dwelling.  In determining whether a product is a consumer product,
+doubtful cases shall be resolved in favor of coverage.  For a particular
+product received by a particular user, &quot;normally used&quot; refers to a
+typical or common use of that class of product, regardless of the status
+of the particular user or of the way in which the particular user
+actually uses, or expects or is expected to use, the product.  A product
+is a consumer product regardless of whether the product has substantial
+commercial, industrial or non-consumer uses, unless such uses represent
+the only significant mode of use of the product.
+
+  &quot;Installation Information&quot; for a User Product means any methods,
+procedures, authorization keys, or other information required to install
+and execute modified versions of a covered work in that User Product from
+a modified version of its Corresponding Source.  The information must
+suffice to ensure that the continued functioning of the modified object
+code is in no case prevented or interfered with solely because
+modification has been made.
+
+  If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information.  But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+  The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or updates
+for a work that has been modified or installed by the recipient, or for
+the User Product in which it has been modified or installed.  Access to a
+network may be denied when the modification itself materially and
+adversely affects the operation of the network or violates the rules and
+protocols for communication across the network.
+
+  Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+  7. Additional Terms.
+
+  &quot;Additional permissions&quot; are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law.  If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+  When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it.  (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.)  You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+  Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders of
+that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or
+    requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or
+    authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions of
+    it) with contractual assumptions of liability to the recipient, for
+    any liability that these contractual assumptions directly impose on
+    those licensors and authors.
+
+  All other non-permissive additional terms are considered &quot;further
+restrictions&quot; within the meaning of section 10.  If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term.  If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+  If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+  Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions;
+the above requirements apply either way.
+
+  8. Termination.
+
+  You may not propagate or modify a covered work except as expressly
+provided under this License.  Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+  However, if you cease all violation of this License, then your
+license from a particular copyright holder is reinstated (a)
+provisionally, unless and until the copyright holder explicitly and
+finally terminates your license, and (b) permanently, if the copyright
+holder fails to notify you of the violation by some reasonable means
+prior to 60 days after the cessation.
+
+  Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+  Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License.  If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+  9. Acceptance Not Required for Having Copies.
+
+  You are not required to accept this License in order to receive or
+run a copy of the Program.  Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance.  However,
+nothing other than this License grants you permission to propagate or
+modify any covered work.  These actions infringe copyright if you do
+not accept this License.  Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+  10. Automatic Licensing of Downstream Recipients.
+
+  Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License.  You are not responsible
+for enforcing compliance by third parties with this License.
+
+  An &quot;entity transaction&quot; is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations.  If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party&#x27;s predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+  You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License.  For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+  11. Patents.
+
+  A &quot;contributor&quot; is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based.  The
+work thus licensed is called the contributor&#x27;s &quot;contributor version&quot;.
+
+  A contributor&#x27;s &quot;essential patent claims&quot; are all patent claims
+owned or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version.  For
+purposes of this definition, &quot;control&quot; includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor&#x27;s essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+  In the following three paragraphs, a &quot;patent license&quot; is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement).  To &quot;grant&quot; such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+  If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  &quot;Knowingly relying&quot; means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient&#x27;s use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+  If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+  A patent license is &quot;discriminatory&quot; if it does not include within
+the scope of its coverage, prohibits the exercise of, or is
+conditioned on the non-exercise of one or more of the rights that are
+specifically granted under this License.  You may not convey a covered
+work if you are a party to an arrangement with a third party that is
+in the business of distributing software, under which you make payment
+to the third party based on the extent of your activity of conveying
+the work, and under which the third party grants, to any of the
+parties who would receive the covered work from you, a discriminatory
+patent license (a) in connection with copies of the covered work
+conveyed by you (or copies made from those copies), or (b) primarily
+for and in connection with specific products or compilations that
+contain the covered work, unless you entered into that arrangement,
+or that patent license was granted, prior to 28 March 2007.
+
+  Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+  12. No Surrender of Others&#x27; Freedom.
+
+  If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you
+to collect a royalty for further conveying from those to whom you convey
+the Program, the only way you could satisfy both those terms and this
+License would be to refrain entirely from conveying the Program.
+
+  13. Use with the GNU Affero General Public License.
+
+  Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU Affero General Public License into a single
+combined work, and to convey the resulting work.  The terms of this
+License will continue to apply to the part which is the covered work,
+but the special requirements of the GNU Affero General Public License,
+section 13, concerning interaction through a network will apply to the
+combination as such.
+
+  14. Revised Versions of this License.
+
+  The Free Software Foundation may publish revised and/or new versions of
+the GNU General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+  Each version is given a distinguishing version number.  If the
+Program specifies that a certain numbered version of the GNU General
+Public License &quot;or any later version&quot; applies to it, you have the
+option of following the terms and conditions either of that numbered
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
+GNU General Public License, you may choose any version ever published
+by the Free Software Foundation.
+
+  If the Program specifies that a proxy can decide which future
+versions of the GNU General Public License can be used, that proxy&#x27;s
+public statement of acceptance of a version permanently authorizes you
+to choose that version for the Program.
+
+  Later license versions may give you additional or different
+permissions.  However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+  15. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM &quot;AS IS&quot; WITHOUT WARRANTY
+OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES.
+
+  17. Interpretation of Sections 15 and 16.
+
+  If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+state the exclusion of warranty; and each file should have at least
+the &quot;copyright&quot; line and a pointer to where the full notice is found.
+
+    &lt;one line to give the program&#x27;s name and a brief idea of what it does.&gt;
+    Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.
+
+Also add information on how to contact you by electronic and paper mail.
+
+  If the program does terminal interaction, make it output a short
+notice like this when it starts in an interactive mode:
+
+    &lt;program&gt;  Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w&#x27;.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c&#x27; for details.
+
+The hypothetical commands `show w&#x27; and `show c&#x27; should show the appropriate
+parts of the General Public License.  Of course, your program&#x27;s commands
+might be different; for a GUI interface, you would use an &quot;about box&quot;.
+
+  You should also get your employer (if you work as a programmer) or school,
+if any, to sign a &quot;copyright disclaimer&quot; for the program, if necessary.
+For more information on this, and how to apply and follow the GNU GPL, see
+&lt;https://www.gnu.org/licenses/&gt;.
+
+  The GNU General Public License does not permit incorporating your program
+into proprietary programs.  If your program is a subroutine library, you
+may consider it more useful to permit linking proprietary applications with
+the library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.  But first, please read
+&lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
+</pre></details>
+<h3>Other credits</h3>
+<ul class="lclist">
+<li><b>Chess pieces:</b> “cburnett” piece set by Colin M. L. Burnett, licensed under the GNU GPL v2 or later.</li>
+<li><b>Openings:</b> Lichess opening database (names and lines), CC0 public domain.</li>
+<li><b>3D board:</b> three.js (r188), MIT License. <details class="lcdet lcin"><summary>Show license</summary><pre>The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre></details></li>
+</ul>
+</div></div></div>
+<div id="tsDlg" class="tspage hidden" role="dialog" aria-modal="true" aria-label="Terms of Use"><button class="tsx" id="tsX" type="button" aria-label="Close">✕</button><article class="tsdoc"><h1>Check — Terms of Use</h1>
+<p class="tsdate">Last updated: December 29, 2026</p>
+<p><b>PLEASE READ THESE TERMS OF USE (“TERMS”) CAREFULLY BEFORE USING THE SITE. THEY INCLUDE A DISCLAIMER OF WARRANTIES, A LIMIT ON OUR LIABILITY AND A WAIVER OF CLASS ACTIONS (SECTIONS 8 TO 10).</b></p>
+<p>In short: play fair, respect the law, and enjoy learning chess.</p>
+<p>The Check website and desktop app, along with their features, content and tools (together, the “Site”), are provided by [Owner name] (“we”, “us” or “our”). By opening, browsing or using the Site in any way, you confirm that you have read and understood these Terms and agree to be bound by them. If you do not agree, do not use the Site.</p>
+<h2>Summary of key points</h2>
+<p>Please read the full Terms, but here are the main points:</p>
+<ul>
+<li>Check has a 7-day free trial, then costs US $4.99 a month, works without an account (Google sign-in is optional), and is for personal, non-commercial learning only.</li>
+<li>You may not use the Site to cheat in any live, rated or competitive game, anywhere.</li>
+<li>Your games and settings are stored in your browser, and in your account only if you sign in with Google.</li>
+<li>Engine analysis and explanations can be wrong. The Site is provided AS IS, and our liability is limited as set out in Sections 9 and 10.</li>
+</ul>
+<h2>1. Eligibility</h2>
+<p>You must be at least 13 years old to use the Site. If you are 13 or older but under the legal age of adulthood where you live, a parent or legal guardian must read and agree to these Terms for you, and you may use the Site only with their permission.</p>
+<p>We do not ask for your age or any other details. By using the Site, you confirm that you meet these requirements, and we may rely on that confirmation.</p>
+<p>The Site is free to try for 7 days and then costs US $4.99 a month. Signing in with Google is optional.</p>
+<h2>2. Site ownership and your license</h2>
+<p><b>A. Ownership.</b> Except for the open-source parts listed in Section 7, the Site and everything we created for it belong to [Owner name]. This includes its code, design, layout, visual effects, sounds, text, and the name and look of the Site. It is protected by copyright and other intellectual property laws.</p>
+<p><b>B. Your license.</b> As long as you follow these Terms, we give you a limited, personal, non-exclusive, non-transferable and revocable permission to open and use the Site on your own devices for your own non-commercial learning and enjoyment. This permission does not give you ownership of anything on the Site.</p>
+<p><b>C. What the license does not allow.</b> Unless the open-source licenses in Section 7 allow it, or we agree in writing, you may not copy, republish, sell, rent, rebrand or host the Site or a modified version of it, or remove any notices from it. All rights we do not expressly give you are kept by us and our licensors.</p>
+<h2>3. Your games and content</h2>
+<p><b>A. Your games.</b> Games you play on the Site, and games you import (for example, PGN files you download from Chess.com or another platform), are kept in your own browser. We do not receive, publish or claim ownership of them.</p>
+<p><b>B. Imported content.</b> You are responsible for anything you import or paste into the Site. Only import games and files that you have the right to use, and that do not break the terms of the platform they came from.</p>
+<p><b>C. Sharing.</b> You may record, stream or share videos and screenshots of your own use of the Site for non-commercial purposes. The Site’s design and artwork remain ours, and we may withdraw this permission at any time.</p>
+<h2>4. Use restrictions</h2>
+<p><b>A. Fair play.</b> You must not use the Site, or any of its features, to get outside help during a live, rated, tournament or other competitive game, whether online or over the board. This includes the Stockfish opponent, Game Review, Hacking mode, live move badges and move explanations. Doing so breaks the fair-play rules of chess platforms and events and can lead to your accounts being closed or your results being cancelled. You alone are responsible for how you use the Site.</p>
+<p><b>B. Conduct.</b> You agree not to use the Site to:</p>
+<ul>
+<li>break any local, state, national or international law;</li>
+<li>harm, harass or threaten anyone, or impersonate any person or organization;</li>
+<li>import, paste or share anything unlawful, abusive, or that you do not have the right to use;</li>
+<li>upload or spread viruses or other harmful code;</li>
+<li>disrupt, overload, damage or interfere with the Site or the services it relies on;</li>
+<li>probe, scan or test the Site’s security, or get around any part of how it works;</li>
+<li>use bugs or exploits to change how the Site behaves for others; or</li>
+<li>copy, sell or exploit any part of the Site for commercial purposes, except as Section 7 allows.</li>
+</ul>
+<p><b>C. Automated access and AI.</b> You may not use bots, scrapers or AI tools to copy or harvest the Site’s content, or use it to train or improve an AI model, chess engine, dataset or competing product, without our written permission. Public search engines may index the Site to show it in search results.</p>
+<p><b>D. International use.</b> The Site is run from [State / Country]. If you use it from somewhere else, you are responsible for following your local laws.</p>
+<h2>5. Engine analysis and explanations</h2>
+<p><b>A. Study aids only.</b> Engine moves, evaluations, accuracy scores, move badges (such as Best, Mistake or Blunder), Game Review, the openings trainer, Hacking mode and move explanations are learning tools. They are produced automatically, depend on your device and how long the engine thinks, and can be wrong or incomplete. Do not treat them as exact or final.</p>
+<p><b>B. The engine.</b> The computer opponent is Stockfish 19. The desktop app runs the native Stockfish 19 program on your computer; the website runs a web version of Stockfish 19 inside your browser, with Stockfish 10 as a fallback if it cannot load. The web version may be weaker than the desktop program. Ratings, percentages and statistics shown on the Site are estimates.</p>
+<p><b>C. Move explanations.</b> Game Review explains moves in plain words. These explanations are generated automatically by the Site from Stockfish’s analysis, on your device. They can be incomplete or wrong, so check anything important yourself.</p>
+<h2>6. Privacy and data</h2>
+<p>You can use the Site without an account. Signing in with Google is optional. We never see or store your Google password.</p>
+<ul>
+<li><b>Stored in your browser:</b> your games, history, stats, imported games, opening progress and settings are saved only in your own browser’s storage on your device. We cannot see them. Clearing your browser data deletes them, and they do not move to other devices. If you sign in with Google, your name, email address, profile picture and saved Site data (games, stats, lesson and opening progress) are also stored in your account through Google Firebase, so they follow you to other devices. Only you can read or change your saved data. To have it deleted, contact us.</li>
+<li><b>Chess.com player search:</b> when you search for a Chess.com player, the username you type is sent to Chess.com’s public API to look up that player’s public profile and games.</li>
+<li><b>Outside services:</b> the Site loads the chess engine and fonts from public content networks, which receive your device’s IP address as part of a normal web request.</li>
+</ul>
+<p>If you are not signed in, we do not hold your data and cannot recover lost games or settings for you.</p>
+<h2>7. Third-party components and links</h2>
+<p><b>A. Open-source parts.</b> Some parts of the Site come from free, open-source projects and stay under their own licenses. Nothing in these Terms limits the rights those licenses give you. Full credits, license texts and source code links are under “Credits &amp; licenses” in the Site.</p>
+<table class="tstable">
+<tr><th>Component</th><th>Used for</th><th>License</th></tr>
+<tr><td><a href="https://stockfishchess.org" target="_blank" rel="noopener">Stockfish</a> 19 (native and web versions)</td><td>Computer opponent and analysis</td><td>GNU GPL v3</td></tr>
+<tr><td>cburnett chess pieces</td><td>Piece artwork</td><td>GNU GPL v2 or later</td></tr>
+<tr><td><a href="https://github.com/lichess-org/chess-openings" target="_blank" rel="noopener">Lichess chess-openings</a></td><td>Opening names and lines</td><td>CC0 (public domain)</td></tr>
+<tr><td>three.js</td><td>3D board</td><td>MIT License</td></tr>
+</table>
+<p><b>B. No affiliation.</b> The Site is independent. It is not affiliated with, endorsed by or sponsored by Chess.com, Lichess, the Stockfish project, FIDE or any other chess organization. Their names are used only to describe what the Site works with.</p>
+<p><b>C. Outside sites.</b> Links or services from other parties are not under our control. Your use of them is between you and that party, under their own terms, and we are not responsible for them.</p>
+<h2>8. Governing law and dispute resolution</h2>
+<p><b>A. Governing law.</b> These Terms are governed by the laws of [State / Country], without regard to its conflict-of-laws rules.</p>
+<p><b>B. Talk to us first.</b> If you have a dispute with us, you agree to first contact us at [contact email] with your name, a description of the problem and what you would like done. We will both try in good faith to resolve it informally for at least 30 days before either of us starts a legal claim.</p>
+<p><b>C. Where claims are heard.</b> If the dispute is not resolved, it will be brought only in the courts located in [County, State / Country]. Either of us may instead bring an individual claim in small claims court if it qualifies.</p>
+<p><b>D. No class actions.</b> To the extent the law allows, you and we may bring claims against each other only individually, and not as a plaintiff or class member in any class, group or representative action.</p>
+<p><b>E. Time limit.</b> To the extent the law allows, any claim relating to the Site must be raised within one year after it arises, or it is waived.</p>
+<p><b>F. Your local rights.</b> Nothing in this section removes any right you have under the laws of the place you live that cannot be waived by agreement.</p>
+<h2>9. Disclaimer of warranties</h2>
+<p><b>YOU USE THE SITE AT YOUR OWN RISK. THE SITE IS PROVIDED “AS IS”, “AS AVAILABLE” AND “WITH ALL FAULTS”.</b></p>
+<p>To the fullest extent the law allows, we make no promises or warranties of any kind, express or implied, about:</p>
+<ul>
+<li>the Site, its features, or any analysis, explanation or content it shows;</li>
+<li>whether the Site is accurate, complete, reliable or free of errors, bugs or harmful code;</li>
+<li>whether the Site will be available at any particular time, or whether problems will be fixed; or</li>
+<li>whether using the Site is lawful where you are.</li>
+</ul>
+<p>We also disclaim all implied warranties, including merchantability, fitness for a particular purpose, title and non-infringement. Some places do not allow these disclaimers, so some of them may not apply to you.</p>
+<h2>10. Limitation of liability</h2>
+<p><b>TO THE FULLEST EXTENT THE LAW ALLOWS, [OWNER NAME] WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF DATA, PROFITS OR GOODWILL, ARISING FROM OR RELATED TO:</b></p>
+<ul>
+<li>your use of, or inability to use, the Site;</li>
+<li>any error, bug, interruption or loss of games, stats or settings;</li>
+<li>decisions you make based on engine analysis or explanations;</li>
+<li>penalties, bans or cancelled results on other chess platforms or events; or</li>
+<li>damage to your device, software or data.</li>
+</ul>
+<p>These limits apply whether the claim is based on contract, negligence, strict liability or any other theory, and even if we were told such damage was possible.</p>
+<p>Our total liability to you for all claims relating to the Site will not be more than US $50. Some places do not allow these limits, so some of them may not apply to you.</p>
+<h2>11. Indemnity</h2>
+<p>To the fullest extent the law allows, you agree to defend, indemnify and hold harmless [Owner name] from any claims, losses, damages and costs, including reasonable legal fees, that come from:</p>
+<ul>
+<li>your breach of these Terms;</li>
+<li>your use of the Site, including any use that breaks the fair-play rules of another platform or event;</li>
+<li>anything you import, paste or share through the Site; or</li>
+<li>your violation of any law or anyone else’s rights.</li>
+</ul>
+<p>We may choose to handle the defense of any such claim ourselves, and you agree to cooperate with us. You may not settle any such claim without our written consent.</p>
+<h2>12. Copyright complaints</h2>
+<p>We respect the intellectual property of others. If you believe something on the Site infringes your copyright, email [contact email] with:</p>
+<ol>
+<li>your name, address, phone number and email address;</li>
+<li>a description of the copyrighted work you believe was infringed;</li>
+<li>where the material appears on the Site, with enough detail for us to find it;</li>
+<li>a statement that you believe in good faith the use is not authorized by the owner, its agent or the law;</li>
+<li>a statement that the information in your notice is accurate and that you are the owner or authorized to act for the owner; and</li>
+<li>your physical or electronic signature.</li>
+</ol>
+<p>We will review valid notices and may remove or change the material. Knowingly sending a false notice may carry legal consequences.</p>
+<h2>13. Feedback</h2>
+<p>We welcome ideas and suggestions for the Site. If you send us feedback, you agree that we may use it in any way, without paying you or owing you anything, and that sending it does not give you any rights in the Site.</p>
+<h2>14. General provisions</h2>
+<p><b>A. Suspension and termination.</b> We may change, pause or shut down the Site, or block anyone’s access to it, at any time and for any reason, without notice and without liability.</p>
+<p><b>B. Updates to these Terms.</b> We may update these Terms at any time. The date at the top of this page shows when they last changed. Using the Site after an update means you accept the updated Terms.</p>
+<p><b>C. Severability.</b> If any part of these Terms is found unenforceable, it will be enforced as far as possible, and the rest of the Terms stay in full effect.</p>
+<p><b>D. Assignment.</b> We may transfer our rights and duties under these Terms to someone else. You may not transfer yours.</p>
+<p><b>E. No waiver.</b> If we do not enforce a part of these Terms, that does not mean we give up the right to enforce it later.</p>
+<p><b>F. Entire agreement.</b> These Terms are the whole agreement between you and us about the Site, and they replace any earlier version.</p>
+<p><b>G. Contact us.</b> Questions, complaints or legal notices about these Terms: [Owner name], [contact email].</p>
+<p class="tsback"><button type="button" id="tsBack">Back to Check</button></p></article></div>
 <div id="ghost" class="pz"></div>
 <div id="openDlg" class="dlg" role="dialog" aria-label="All openings"><div class="dlgbox wide">
 <div class="revhead"><h2>All openings <span id="odCount" class="odcount"></span></h2><button id="odClose" class="small" aria-label="Close">Close</button></div>
@@ -13264,10 +14141,10 @@ boardEl.innerHTML=h+(RV?arrowSvg():TR?trainArrow():"");
 if(prevB&&prevB!==B&&!drag)animateDiff(prevB,B);
 const st=$("status");let txt=out.over?out.t+" — "+out.p:out.text;
 if(!out.over&&typeof vsBot==="function"&&vsBot()){
-if(engFailed)txt="Stockfish couldn't load — check your internet connection, or switch to Friend mode.";
-else if(botTurn())txt=!engReady?(engLoadingFull?"Loading Stockfish 19 — about 94 MB the first time, then it opens instantly…":"Loading Stockfish…"):"Stockfish is thinking"+(out.check?" (you gave check!)":"");
+if(engFailed&&!useLeela())txt="Stockfish couldn't load — check your internet connection, or switch to Friend mode.";
+else if(botTurn())txt=!engReady&&!useLeela()?(engLoadingFull?"Loading Stockfish 19 — about 94 MB the first time, then it opens instantly…":"Loading Stockfish…"):(useLeela()?(lcReady?"Leela Chess Zero is thinking":"Loading Leela Chess Zero…"):(lcMsg&&LC0&&$("botEng").value==="lc0"?"Leela Chess Zero stopped working — Stockfish is thinking":"Stockfish is thinking"))+(out.check?" (you gave check!)":"");
 else txt="Your move"+(out.check?" — you're in check!":"");}
-if(out.over){const rs=resultOf().replace("-","–");txt=rs+" · "+out.t+(vsBot()&&out.t==="Checkmate"?(S.turn===human()?" · Stockfish wins":" · You beat Stockfish"):"");}
+if(out.over){const rs=resultOf().replace("-","–");txt=rs+" · "+out.t+(vsBot()&&out.t==="Checkmate"?(S.turn===human()?" · "+botName()+" wins":" · You beat "+botName()):"");}
 if(TR){txt=train.done?"Line complete":trS().turn===train.side?"Your move":"…";}
 if(ST){txt=study.view===0?"Opening preview — start position":`Opening preview — move ${Math.ceil(study.view/2)}${study.view%2?".":"…"} ${study.sans[study.view-1]}`;}
 if(BR){txt=browse===0?"Viewing the start position":`Viewing move ${Math.ceil(browse/2)}${browse%2?".":"…"} ${sanHist[browse-1]}`;txt+=" — use the last-move button to return to the game";}
@@ -13347,7 +14224,7 @@ $("msgT").textContent=ttl;$("msgP").textContent=why;$("msgIco").classList.toggle
 let rec="";try{const st=loadStats();if(vsBot()&&st.played)rec=`Your record vs Stockfish: ${st.w} won · ${st.d} drawn · ${st.l} lost`;}catch(e){}$("msgRec").textContent=rec;if(lesson){$("msgT").textContent=lesson.done?(lesson.pz?"Puzzle solved":"Lesson complete"):ttl;$("msgP").textContent=lesson.msg;$("msgRec").textContent="";}msgLabels();$("msg").style.display="grid";$("msgFx").classList.toggle("hidden",!lastMate);};
 if(out.over){
 if(isMate){const winner=S.turn==="w"?"b":"w";
-lastMate={king:kingSq(S.b,S.turn),from:m.from,to:m.to,loser:S.turn,winner,subtitle:vsBot()?(winner===human()?"You beat Stockfish!":"Stockfish wins"):(winner==="w"?"White wins":"Black wins")};
+lastMate={king:kingSq(S.b,S.turn),from:m.from,to:m.to,loser:S.turn,winner,subtitle:vsBot()?(winner===human()?"You beat "+botName()+"!":"Stockfish wins"):(winner==="w"?"White wins":"Black wins")};
 setTimeout(()=>playMateFX({...lastMate,done:showCard}),60);}
 else{lastMate=null;setTimeout(showCard,250);}
 }
@@ -13411,9 +14288,10 @@ const ol=$("moveList");let h="";const SH=train?train.sans:study?study.sans:sanHi
 for(let i=0;i<SH.length;i+=2){
 h+=`<li><span class="n">${i/2+1}.</span><span class="m mv${i===cur?" cur":""}" data-p="${i+1}">${esc(SH[i])}${!study&&!train?moveBadgeHtml(badgeOf(i)):""}</span><span class="m${SH[i+1]?" mv":""}${i+1===cur?" cur":""}" data-p="${i+2}">${SH[i+1]?esc(SH[i+1])+(!study&&!train?moveBadgeHtml(badgeOf(i+1)):""):""}</span></li>`;
 }
-ol.innerHTML=h;
+const olT=ol.scrollTop,olKey=SH.length+"|"+cur;
+ol.innerHTML=h;ol.scrollTop=olT;
 ol.querySelectorAll(".mv").forEach(el=>el.onclick=()=>{stopPlay();goTo(+el.dataset.p);});
-const c=ol.querySelector(".cur");if(c&&(browse!=null||study))c.scrollIntoView({block:"nearest"});else ol.scrollTop=ol.scrollHeight;
+if(ol._scKey!==olKey){ol._scKey=olKey;const c=ol.querySelector(".cur");if(c&&(browse!=null||study))c.scrollIntoView({block:"nearest"});else ol.scrollTop=ol.scrollHeight;}
 }
 // ---- Move navigation (Prev / Play / Next) ----
 let browse=null,playT=null;
@@ -13506,19 +14384,43 @@ if(!u||u==="(none)"||u.length<4)return null;
 const from=(8-+u[1])*8+"abcdefgh".indexOf(u[0]),to=(8-+u[3])*8+"abcdefgh".indexOf(u[2]),pr=u[4]?u[4].toUpperCase():null;
 return legal(s,from).find(x=>x.to===to&&(x.promo||null)===pr)||null;
 }
+// ---- Leela Chess Zero (desktop app only): a second engine you can play against ----
+const LC0=window.checkLeela&&window.checkLeela.available?window.checkLeela:null;
+let lcMsg="",lcStarted=false,lcReady=false,lcFailed=false,lcPending=null,lcChain=Promise.resolve(),lcWait=[];
+const useLeela=()=>!!(LC0&&!lcFailed&&$("botEng")&&$("botEng").value==="lc0");
+const botName=()=>useLeela()?"Leela Chess Zero":engName.replace(" (native)","");
+function lcFail(){lcFailed=true;lcReady=false;lcStarted=false;const w=lcWait;lcWait=[];w.forEach(f=>f(false));if(lcPending){const p=lcPending;lcPending=null;p.res(null);}lcMsg="Leela Chess Zero stopped working, so Stockfish took over.";render();}
+function startLeela(){
+if(lcStarted||!LC0||lcFailed)return;lcStarted=true;
+LC0.onLine(l=>{
+ if(l==="__EXIT__"){lcFail();return;}
+ if(l==="uciok"){LC0.send("setoption name Threads value "+Math.max(1,Math.min(LC0.threads||2,8)));LC0.send("isready");}
+ else if(l==="readyok"){if(!lcReady){lcReady=true;const w=lcWait;lcWait=[];w.forEach(f=>f(true));render();}}
+ else if(l.startsWith("info")&&lcPending){const m=l.match(/ score (cp|mate) (-?\d+)/),pv=l.match(/ pv (.+)$/);if(m&&pv&&!/ multipv [2-9]/.test(l))lcPending.info={kind:m[1],v:+m[2],pv:pv[1].trim().split(/\s+/)};}
+ else if(l.startsWith("bestmove")&&lcPending){const p=lcPending;lcPending=null;p.res({best:l.split(" ")[1],...p.info});}
+});
+LC0.start();LC0.send("uci");
+setTimeout(()=>{if(lcStarted&&!lcReady)lcFail();},60000);
+}
+function lcReadyNow(){return lcReady?Promise.resolve(true):lcFailed?Promise.resolve(false):new Promise(r=>{lcWait.push(r);startLeela();});}
+function leelaAnalyzer(fen,ms){
+const job=lcChain.then(()=>lcReadyNow()).then(ok=>ok?new Promise(res=>{lcPending={res,info:{}};LC0.send("position fen "+fen);LC0.send("go movetime "+ms);}):null);
+lcChain=job.catch(()=>{});return job;}
+// The computer opponent: Leela when chosen, otherwise Stockfish (also if Leela fails)
+function botAnalyzer(fen,ms){if(!useLeela())return analyzer(fen,ms);return leelaAnalyzer(fen,ms).then(r=>r||analyzer(fen,ms));}
 function maybeBot(){
 if(pview||!botTurn()||thinking||outcome().over||(review&&review.on)||study||train||(lesson&&(lesson.block||lesson.pz)))return;
-if(engFailed){render();return;}
+if(engFailed&&!useLeela()){render();return;}
 startEngine();
 const my=++token;thinking=my;render();
-analyzer(fenOf(S),+$("think").value).then(r=>{if(thinking!==my)return;thinking=false;
+botAnalyzer(fenOf(S),+$("think").value).then(r=>{if(thinking!==my)return;thinking=false;
 const sc=scoreOf(r);
 pendingUserCls=null;
 const m=r&&uciToMove(S,r.best);
 if(m){const after=apply(S,m);lastBotScore=sc;doMove(m);}else render();})
 .catch(()=>{if(thinking===my)thinking=false;render();});
 }
-function cancelThink(){if(thinking){token++;thinking=false;try{if(eng&&pending)eng.postMessage("stop");}catch(e){}}}
+function cancelThink(){if(thinking){token++;thinking=false;try{if(eng&&pending)eng.postMessage("stop");}catch(e){}try{if(LC0&&lcPending)LC0.send("stop");}catch(e){}}}
 
 // ---- Game recording ----
 const GKEY="chessBoardGames";let gameId=null;
@@ -13554,7 +14456,7 @@ if(lesson)return;
 if(!sanHist.length)return;
 const games=loadGames();if(!gameId)gameId=Date.now().toString(36);
 const op=OPEN&&lastOpenName?lastOpenName:"";
-const g={id:gameId,date:Date.now(),mode:vsBot()?"sf":"friend",side:human(),sans:sanHist.slice(),result:resultOf(),opening:op};
+const g={id:gameId,date:Date.now(),mode:vsBot()?"sf":"friend",eng:vsBot()&&useLeela()?"lc0":undefined,side:human(),sans:sanHist.slice(),result:resultOf(),opening:op};
 const i=games.findIndex(x=>x.id===gameId);if(i>=0){const old=games[i];if(old.mode==="import")return;games[i]=g;}else games.unshift(g);
 const ok=storeGames(games);$("recNote").textContent=ok?"Recording":"Not saved (storage blocked)";$("recNote").classList.toggle("off",!ok);
 drawHistory();countFinished();
@@ -13584,7 +14486,7 @@ function drawHistory(){
 const list=$("histList"),games=loadGames();
 list.innerHTML=games.map(g=>{
 const d=new Date(g.date),when=d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
-const who=g.mode==="sf"?(g.side==="b"?"Stockfish vs You":"You vs Stockfish"):g.mode==="import"?`${g.white}${g.welo?" ("+g.welo+")":""} vs ${g.black}${g.belo?" ("+g.belo+")":""}`:"Friend game";
+const who=g.mode==="sf"?(()=>{const n=g.eng==="lc0"?"Leela":"Stockfish";return g.side==="b"?n+" vs You":"You vs "+n;})():g.mode==="import"?`${g.white}${g.welo?" ("+g.welo+")":""} vs ${g.black}${g.belo?" ("+g.belo+")":""}`:"Friend game";
 const youWon=g.mode==="import"&&g.mine?(g.result==="½-½"?"Draw":g.result==="*"?"":((g.result==="1-0")===(g.side==="w")?"You won":"You lost")):"";
 const st=g.stats?`<small class="acc">${g.stats.acc!=null?(g.mode==="friend"||(g.mode==="import"&&!g.mine)?"":"Your ")+"accuracy "+g.stats.acc+"%":""}${g.mode==="friend"&&g.statsW!=null?`White ${g.statsW}% · Black ${g.statsB}%`:""} · ${g.stats.blunders} blunder${g.stats.blunders===1?"":"s"} · ${g.stats.mistakes} mistake${g.stats.mistakes===1?"":"s"}</small>`:"";
 const res=youWon||(g.result==="*"?(g.id===gameId?"in progress":"unfinished"):g.result);
@@ -14312,7 +15214,7 @@ const PZT=[["mix","All themes"],["fork","Fork"],["pin","Pin"],["skewer","Skewer"
 const PZKEY="chessPuzzles";
 function pzStats(){try{return Object.assign({solved:0,failed:0,streak:0,best:0},JSON.parse(localStorage.getItem(PZKEY))||{});}catch(e){return {solved:0,failed:0,streak:0,best:0};}}
 function pzSave(st){try{localStorage.setItem(PZKEY,JSON.stringify(st));}catch(e){}drawPzStat();}
-function drawPzStat(){const st=pzStats();if(st.solved||st.failed)$("pzStat").textContent=`Solved ${st.solved} · Missed ${st.failed} · Streak ${st.streak} (best ${st.best}). From the free Lichess puzzle collection.`;}
+function drawPzStat(){const st=pzStats();if(st.solved||st.failed)$("pzStat").textContent=`Solved ${st.solved} · Missed ${st.failed} · Streak ${st.streak} (best ${st.best}).`;}
 $("pzTheme").innerHTML=PZT.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
 try{const o=JSON.parse(localStorage.getItem("chessPuzzleOpts")||"{}");if(o.t)$("pzTheme").value=o.t;if(o.d)$("pzDiff").value=o.d;}catch(e){}
 for(const id of ["pzTheme","pzDiff"])$(id).addEventListener("change",()=>{try{localStorage.setItem("chessPuzzleOpts",JSON.stringify({t:$("pzTheme").value,d:$("pzDiff").value}));}catch(e){}});
@@ -14326,7 +15228,7 @@ try{const t=$("pzTheme").value,d=$("pzDiff").value;
 const r=await fetch(`https://lichess.org/api/puzzle/next?angle=${encodeURIComponent(t)}&difficulty=${d}`,{headers:{Accept:"application/json"}});
 if(r.status===429)throw Object.assign(new Error("rl"),{rl:1});if(!r.ok)throw new Error("http "+r.status);
 startPuzzle(await r.json());}
-catch(e){say(e.rl?"Lichess asked us to slow down. Wait a minute, then try again.":(window.claude?"Puzzles can't load inside Claude, because Claude pages aren't allowed to connect to other websites like Lichess. Open the downloaded panel (Check.html) to solve them.":"Couldn't load a puzzle. Check your internet connection and try again."));}
+catch(e){say(e.rl?"Too many puzzles at once. Wait a minute, then try again.":(window.claude?"Puzzles can't load inside Claude, because Claude pages aren't allowed to connect to other websites. Open the downloaded panel (Check.html) to solve them.":"Couldn't load a puzzle. Check your internet connection and try again."));}
 pzBusy=false;$("pzBtn").disabled=false;}
 function startPuzzle(data){
 const p=data.puzzle,g=data.game;const sol=(p.solution||[]).slice();if(!sol.length)return;
@@ -14406,10 +15308,30 @@ $("pName").value=getUser();drawPlayer($("pSite").value,getUser());
 // ---- Review many games ----
 let batch=null;
 function compactRes(res){return res.map(r=>r?{cp:r.cp,mate:r.mate,best:r.best,pv:(r.pv||[]).slice(0,8)}:null);}
+// Game accuracy, worked out the public Lichess way: each move scores 0-100 from how much it lowered
+// the winning chances, then moves in sharp, swingy parts of the game count more, and a harmonic mean
+// makes big mistakes pull the score down hard (a plain average hides them).
+function gameAcc(rv){
+const n=rv.sans.length,wp=[];
+for(let k=0;k<=n;k++){const r=rv.res[k];if(!r)break;wp.push(winPct(Math.max(-1000,Math.min(1000,r.cp))));}
+const out={w:null,b:null,nw:0,nb:0};if(wp.length<2)return out;
+const moves=wp.length-1,ws=Math.max(2,Math.min(8,Math.floor(moves/10)));
+const sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/a.length);};
+const wins=[];for(let i=0;i<Math.min(ws,wp.length)-2;i++)wins.push(wp.slice(0,ws));
+for(let i=0;i+ws<=wp.length;i++)wins.push(wp.slice(i,i+ws));
+const per={w:[],b:[]};
+for(let k=0;k<moves;k++){const side=rv.states[k].turn,before=side==="w"?wp[k]:100-wp[k],after=side==="w"?wp[k+1]:100-wp[k+1];
+ const a=after>=before?100:Math.max(0,Math.min(100,103.1668100711649*Math.exp(-0.04354415386753951*(before-after))-3.166924740191411+1));
+ const w=Math.max(0.5,Math.min(12,wins[k]?sd(wins[k]):0.5));per[side].push([a,w]);}
+for(const c of ["w","b"]){const L=per[c];if(!L.length)continue;
+ const wm=L.reduce((x,[a,w])=>x+a*w,0)/L.reduce((x,[,w])=>x+w,0),hm=L.length/L.reduce((x,[a])=>x+1/Math.max(1,a),0);
+ out[c]=Math.round((wm+hm)/2*10)/10;out["n"+c]=L.length;}
+return out;}
 function gameStats(rv,side){
 const acc=[],cnt={};
 for(let k=0;k<rv.sans.length;k++){const c=classify(rv,k);if(!c)continue;if(side&&rv.states[k].turn!==side)continue;acc.push(c.acc);cnt[c.c]=(cnt[c.c]||0)+1;}
-return {acc:acc.length?Math.round(acc.reduce((a,b)=>a+b,0)/acc.length):null,blunders:cnt.blunder||0,mistakes:cnt.mistake||0,inacc:cnt.inaccuracy||0};
+const ga=gameAcc(rv),gv=side?ga[side]:(ga.w!=null&&ga.b!=null?(ga.w*ga.nw+ga.b*ga.nb)/(ga.nw+ga.nb):ga.w);
+return {acc:gv==null?null:Math.round(gv*10)/10,blunders:cnt.blunder||0,mistakes:cnt.mistake||0,inacc:cnt.inaccuracy||0};
 }
 function saveReviewResult(id,rv){
 const games=loadGames(),g=games.find(x=>x.id===id);if(!g)return;
@@ -14503,7 +15425,13 @@ $("recNote").classList.toggle("hidden",!!(study||train));$("copyPgn").classList.
 $("studyClose").addEventListener("click",endStudy);
 $("reset2").addEventListener("click",()=>{$("reset").click();showTab("moves");});
 function showTab(t){if(t==="openings"&&typeof LP!=="undefined"&&$("lpEmbed")&&$("lpEmbed").firstElementChild&&LSEC[lastLearn]===$("lpEmbed").firstElementChild.id)t="lpage";if(t==="moves"){const mt=$("movesTab");if(mt)mt.classList.remove("hidden");}{const pt=document.querySelector(".ptabs");if(pt)pt.classList.toggle("hidden",t==="lpage");}document.querySelectorAll(".ptab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("hidden",p.dataset.pane!==t));}
-document.querySelectorAll(".ptab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+document.querySelectorAll(".ptab").forEach(b=>b.addEventListener("click",()=>{
+ // Going to "New game" after reviewing or viewing a finished game starts from a clean board
+ if(b.dataset.tab==="play"&&((review&&review.on)||curNames||pview||study||train||lesson||(hist.length&&outcome().over))){
+  if(study||train){try{endStudy();}catch(e){}}
+  newGame();flipped=vsBot()&&human()==="b";render();
+ }
+ showTab(b.dataset.tab);}));
 function drawPlayers(B){
 const top=flipped?"w":"b",bot=flipped?"b":"w",nm=c=>playerName(c);
 $("pTopName").textContent=nm(top);$("pBotName").textContent=nm(bot);
@@ -14521,7 +15449,7 @@ function playerName(c){
 if(train)return c===train.side?"You":"Trainer";
 if(study)return c==="w"?"White":"Black";
 if(curNames)return curNames[c];
-if(vsBot())return c===human()?"You":engName+" · max";
+if(vsBot())return c===human()?"You":botName()+" · max";
 return c==="w"?"White":"Black";
 }
 let clearBoardArm=null;
@@ -15132,20 +16060,6 @@ return inCheck?{cp:s.turn==="w"?-10000:10000,mate:0,best:null,pv:[]}:{cp:0,mate:
 function pvSan(s,pv,n){const out=[];let t=s;for(const u of (pv||[]).slice(0,n)){const m=uciToMove(t,u);if(!m)break;out.push(san(t,m));t=apply(t,m);}return out;}
 function walkPv(s,pv,n){let t=s;const st=[t];for(const u of (pv||[]).slice(0,n)){const m=uciToMove(t,u);if(!m)break;t=apply(t,m);st.push(t);}return st;}
 function gainWord(g){return g>=8?"the queen":g>=5?"a rook":g>=3?"a piece":g>=2?"two pawns":"a pawn";}
-function moveIdea(s,m,pv,mover,ply){
-// why a move is good, in plain words
-const parts=[],p=s.b[m.from],cap=s.b[m.to]||(m.ep?mover==="w"?"bP":"wP":null);
-const after=apply(s,m),chk=attacked(after.b,kingSq(after.b,after.turn),mover);
-const st=walkPv(s,pv,4),end=st[st.length-1],gain=matFor(end,mover)-matFor(s,mover);
-if(m.castle)parts.push("castles to tuck the king away safely and bring the rook into play");
-else if(m.promo)parts.push(`promotes the pawn to a ${PNAME[m.promo]}`);
-else if(cap)parts.push(`takes the ${PNAME[typ(cap)]} on ${sqName(m.to)}`);
-else if(ply<16&&"NB".includes(typ(p))&&((p[0]==="w"&&m.from>=56)||(p[0]==="b"&&m.from<8)))parts.push("develops a piece toward the center");
-else if(ply<12&&typ(p)==="P"&&"de".includes(sqName(m.to)[0]))parts.push("grabs space in the center");
-if(chk)parts.push("gives check");
-if(gain>=1&&!(cap&&gain<VAL[typ(cap)]-0.5&&gain<1))parts.push(`and wins ${gainWord(gain)} after the follow-up (${pvSan(s,pv,4).join(" ")})`);
-return parts.join(", ").replace(/, and/," and");
-}
 function startReview(cache){
 if(!hist.length||study)return;showTab("moves");stopPlay();browse=null;if(cache&&!Array.isArray(cache))cache=null;
 cancelThink();$("msg").style.display="none";
@@ -15181,52 +16095,138 @@ else c=drop<3?"excellent":drop<10?"good":drop<20?"inaccuracy":drop<30?"mistake":
 if(OPEN&&k<30&&c!=="book"&&drop<3&&OPEN.get(openKey(rv.states[k+1])))c="book";
 return {c,drop,acc:Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*drop)-3.1669)),bm};
 }
+// ---- Built-in explanations: tactics and ideas found on the board, no AI ----
+function sqAtk(b,from,to){const p=b[from];if(!p||from===to)return false;const t=typ(p),c=col(p);
+const fr=Math.floor(from/8),ff=from%8,tr=Math.floor(to/8),tf=to%8,dr=tr-fr,df=tf-ff;
+if(t==="P"){return dr===(c==="w"?-1:1)&&Math.abs(df)===1;}
+if(t==="N")return (Math.abs(dr)===1&&Math.abs(df)===2)||(Math.abs(dr)===2&&Math.abs(df)===1);
+if(t==="K")return Math.max(Math.abs(dr),Math.abs(df))===1;
+const diag=Math.abs(dr)===Math.abs(df)&&dr!==0,line=(dr===0)!==(df===0);
+if((t==="B"&&!diag)||(t==="R"&&!line)||(t==="Q"&&!(diag||line)))return false;
+const sr=Math.sign(dr),sf=Math.sign(df);let r=fr+sr,f=ff+sf;
+while(r!==tr||f!==tf){if(b[r*8+f])return false;r+=sr;f+=sf;}return true;}
+function atkList(b,sq,c){const o=[];for(let i=0;i<64;i++){const p=b[i];if(p&&col(p)===c&&sqAtk(b,i,sq))o.push(i);}return o;}
+const PV=t=>VAL[t]||0,OTHER=c=>c==="w"?"b":"w",SIDE=c=>c==="w"?"White":"Black";
+function hanging(b,sq){const p=b[sq];if(!p||typ(p)==="K")return false;const c=col(p),at=atkList(b,sq,OTHER(c));if(!at.length)return false;
+const de=atkList(b,sq,c);if(!de.length)return true;return Math.min(...at.map(i=>PV(typ(b[i]))))<PV(typ(p));}
+const pn=(b,i)=>PNAME[typ(b[i])],pns=(b,i)=>`${PNAME[typ(b[i])]} on ${sqName(i)}`;
+function namesOf(b,list){const s=list.slice().sort((x,y)=>(typ(b[y])==="K"?99:PV(typ(b[y])))-(typ(b[x])==="K"?99:PV(typ(b[x])))).slice(0,2);
+return s.map(i=>typ(b[i])==="K"?"king":PNAME[typ(b[i])]).join(" and ");}
+function inCheckS(s){return attacked(s.b,kingSq(s.b,s.turn),OTHER(s.turn));}
+function isMateS(s){return inCheckS(s)&&!allLegal(s).length;}
+function mateThreat(after,mover){// could the mover mate next move if it were their turn again?
+if(inCheckS(after))return null;const t={...after,turn:mover,ep:-1};
+for(const m of allLegal(t)){const u=apply(t,m);if(isMateS(u))return san(t,m);}return null;}
+const RAYS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function lineTargets(b,sq){// pins and skewers made by a slider on sq
+const p=b[sq],t=typ(p),c=col(p),out=[];if(!"BRQ".includes(t))return out;
+for(const [dr,df] of RAYS){const diag=dr&&df;if((t==="B"&&!diag)||(t==="R"&&diag))continue;
+let r=Math.floor(sq/8)+dr,f=sq%8+df,hit=[];
+while(r>=0&&r<8&&f>=0&&f<8&&hit.length<2){const i=r*8+f;if(b[i]){if(col(b[i])===c)break;hit.push(i);}r+=dr;f+=df;}
+if(hit.length===2){const [x,y]=hit,vx=typ(b[x])==="K"?99:PV(typ(b[x])),vy=typ(b[y])==="K"?99:PV(typ(b[y]));
+if(vx>=3&&vy>vx&&(vy===99||vy>PV(t)))out.push({kind:"pin",x,y});else if((vx===99||vx>=9)&&vx>vy&&vy>=3&&(vy>PV(t)||hanging(b,y)))out.push({kind:"skewer",x,y});}}
+return out;}
+function motifs(s,m){// what does move m (by side to move in s) create?
+const mover=s.turn,opp=OTHER(mover),a=apply(s,m),b=a.b,to=m.to,p=b[to],out=[];
+const chk=inCheckS(a);
+if(isMateS(a))return [{k:"mate",txt:"delivers checkmate"}];
+// fork
+const tg=[];for(let i=0;i<64;i++){const q=b[i];if(q&&col(q)===opp&&sqAtk(b,to,i)&&(typ(q)==="K"||PV(typ(q))>PV(typ(p))||hanging(b,i)))tg.push(i);}
+if(tg.length>=2&&!hanging(b,to))out.push({k:"fork",txt:`forks the ${namesOf(b,tg)}`});
+// pin / skewer
+for(const L of lineTargets(b,to)){out.push({k:L.kind,txt:L.kind==="pin"?`pins the ${pn(b,L.x)} to the ${typ(b[L.y])==="K"?"king":pn(b,L.y)}`:`skewers the ${typ(b[L.x])==="K"?"king":pn(b,L.x)} and wins the ${pn(b,L.y)} behind it`});break;}
+// discovered attack / check
+for(let i=0;i<64;i++){const q=b[i];if(!q||col(q)!==mover||i===to||!"BRQ".includes(typ(q)))continue;
+for(let j=0;j<64;j++){const v=b[j];if(!v||col(v)!==opp)continue;if(!(typ(v)==="K"||PV(typ(v))>=5))continue;
+if(sqAtk(b,i,j)&&!sqAtk(s.b,i,j)){out.push({k:"disc",txt:typ(v)==="K"?`uncovers a discovered check from the ${PNAME[typ(q)]}`:`uncovers an attack on the ${PNAME[typ(v)]}`});i=64;break;}}}
+// mate threat
+if(!chk){const mt=mateThreat(a,mover);if(mt)out.push({k:"mthreat",txt:`threatens checkmate with ${mt}`});}
+// simple threat on a bigger or undefended piece
+if(!out.some(o=>o.k==="fork")){for(let i=0;i<64;i++){const q=b[i];if(q&&col(q)===opp&&typ(q)!=="K"&&sqAtk(b,to,i)&&!sqAtk(s.b,m.from,i)&&(PV(typ(q))>PV(typ(p))||hanging(b,i))&&!hanging(b,to)){out.push({k:"threat",txt:`attacks the ${hanging(b,i)&&PV(typ(q))<=PV(typ(p))?"undefended ":""}${pns(b,i)}`});break;}}}
+if(chk&&!out.some(o=>o.k==="disc"))out.push({k:"check",txt:"gives check"});
+return out;}
+function quietIdea(s,m,ply){// positional reasons a move is good
+const mover=s.turn,p=s.b[m.from],t=typ(p),a=apply(s,m),f=sqName(m.to)[0],rank=+sqName(m.to)[1];
+const nonPawn=c=>a.b.reduce((n,q)=>q&&col(q)===c&&!"PK".includes(typ(q))?n+PV(typ(q)):n,0),endgame=nonPawn("w")<=13&&nonPawn("b")<=13;
+if(m.castle)return "castles, tucking the king away safely and bringing the rook into play";
+if(m.promo)return `promotes the pawn to a ${PNAME[m.promo]}`;
+if(endgame&&t==="K")return "activates the king — in the endgame the king is a strong fighting piece";
+if(t==="P"){const fi=m.to%8,opp=OTHER(mover);let passed=true;for(let i=0;i<64;i++){const q=a.b[i];if(q&&col(q)===opp&&typ(q)==="P"&&Math.abs(i%8-fi)<=1&&(mover==="w"?Math.floor(i/8)<Math.floor(m.to/8):Math.floor(i/8)>Math.floor(m.to/8))){passed=false;break;}}
+ if(passed&&(mover==="w"?rank>=4:rank<=5))return "pushes the passed pawn closer to promotion";
+ if(ply<14&&"de".includes(f))return "takes space in the center";
+ if(ply<14&&"cf".includes(f))return "fights for the center";}
+if(ply<18&&"NB".includes(t)&&!"ah".includes(f)&&((p[0]==="w"&&m.from>=56)||(p[0]==="b"&&m.from<8)))return "develops a piece toward the center";
+if(t==="R"){const fi=m.to%8;let own=false,any=false;for(let r=0;r<8;r++){const q=a.b[r*8+fi];if(q&&typ(q)==="P"){any=true;if(col(q)===mover)own=true;}}
+ if((mover==="w"&&rank===7)||(mover==="b"&&rank===2))return "puts the rook on the seventh rank, attacking pawns and trapping the king";
+ if(!any)return "puts the rook on the open file";if(!own)return "puts the rook on a half-open file";}
+if(t==="N"&&"cdef".includes(f)&&(mover==="w"?rank>=4:rank<=5))return "puts the knight on a strong central square";
+return "";}
+function moveIdea(s,m,pv,mover,ply){// why a move is good, in plain words
+const parts=[],cap=s.b[m.to]||(m.ep?(mover==="w"?"bP":"wP"):null);
+
+const mo=motifs(s,m);
+if(mo.length&&mo[0].k==="mate")return "delivers checkmate";
+if(cap){const wasHanging=hanging(s.b,m.to)||PV(typ(cap))>PV(typ(s.b[m.from]));parts.push(`${wasHanging?"wins":"takes"} the ${PNAME[typ(cap)]} on ${sqName(m.to)}`);}
+if(hanging(s.b,m.from)&&!cap)parts.push(`moves the attacked ${PNAME[typ(s.b[m.from])]} to safety`);
+for(const o of mo.slice(0,2))parts.push(o.txt);
+if(!parts.length){const q=quietIdea(s,m,ply);if(q)parts.push(q);}
+const st=walkPv(s,pv,4),end=st[st.length-1],gain=matFor(end,mover)-matFor(s,mover);
+if(gain>=1&&!(cap&&gain<PV(typ(cap))+0.5))parts.push(`wins ${gainWord(gain)} after ${pvSan(s,pv,4).join(" ")}`);
+if(!parts.length)return "";
+return parts.length===1?parts[0]:parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1];
+}
+function whyWorse(rv,k,cl){// reasons the move played is worse, best reason first
+const s=rv.states[k],a2=rv.states[k+1],b=rv.res[k+1],mover=s.turn,opp=OTHER(mover),me=SIDE(mover),them=SIDE(opp),played=rv.sans[k],out=[];
+const last=a2.last,to=last?last[1]:-1,pm=allLegal(s).find(x=>x.from===last[0]&&x.to===last[1]&&apply(s,x).b.join()===a2.b.join());
+// 1) opponent can mate
+if(b.mate!=null&&(mover==="w"?b.mate<0:b.mate>0)){const r=pvSan(a2,b.pv,1)[0];out.push(`After ${played}, ${them} can force checkmate in ${Math.abs(b.mate)}${r?`, starting with ${r}`:""}.`);return out;}
+// 2) the moved piece, or another piece, is left hanging
+if(to>=0&&a2.b[to]&&hanging(a2.b,to)&&!(pm&&s.b[pm.to]&&PV(typ(s.b[pm.to]))>=PV(typ(a2.b[to]))))out.push(`${played} leaves the ${pns(a2.b,to)} where it can be taken.`);
+else{for(let i=0;i<64;i++){const q=a2.b[i];if(q&&col(q)===mover&&i!==to&&PV(typ(q))>=3&&hanging(a2.b,i)&&!hanging(s.b,i)){out.push(`${played} leaves the ${pns(a2.b,i)} unprotected.`);break;}}}
+// 3) what the opponent's best reply does
+const rm=b.pv&&b.pv[0]?uciToMove(a2,b.pv[0]):null;
+if(rm){const mo=motifs(a2,rm).filter(o=>!["check"].includes(o.k)),rs=san(a2,rm);
+ if(mo.length)out.push(`It lets ${them} play ${rs}, which ${mo[0].txt}.`);}
+// 4) material lost in the main line
+const st=walkPv(a2,b.pv,4),loss=matFor(a2,mover)-matFor(st[st.length-1],mover),reply=pvSan(a2,b.pv,4);
+if(loss>=1&&reply.length)out.push(`${them} wins ${gainWord(loss)} with ${reply.join(" ")}.`);
+if(out.length)return out;
+// 5) positional mistakes
+const p=s.b[pm?pm.from:last[0]],t=p?typ(p):"",ply=k,f=sqName(to)[0];
+const undeveloped=c=>{const home=c==="w"?[57,58,61,62]:[1,2,5,6];return home.filter(i=>s.b[i]&&col(s.b[i])===c&&"NB".includes(typ(s.b[i]))).length;};
+const kq=kingSq(s.b,mover),kf=kq%8;
+if(t==="Q"&&ply<14&&!(pm&&s.b[pm.to]))out.push(`${played} brings the queen out early, where ${them} can chase it while developing pieces.`);
+else if(t==="K"&&pm&&!pm.castle&&ply<40&&s.cr&&(mover==="w"?(s.cr.wK||s.cr.wQ):(s.cr.bK||s.cr.bQ)))out.push(`${played} moves the king and gives up the right to castle.`);
+else if(t==="P"&&kf>=5&&"fgh".includes(f)&&Math.abs(Math.floor(kq/8)-(mover==="w"?7:0))<=0&&ply>8)out.push(`${played} weakens the pawns in front of your king.`);
+else if(t==="N"&&"ah".includes(f))out.push(`${played} puts the knight on the edge, where it controls fewer squares.`);
+else if(ply<20&&undeveloped(mover)>=2&&pm&&!((p[0]==="w"&&pm.from>=48)||(p[0]==="b"&&pm.from<16))&&t!=="K")out.push(`${played} moves the same piece again while ${undeveloped(mover)} of your minor pieces are still at home.`);
+else if(ply<20&&undeveloped(mover)>=3&&t==="P"&&"abgh".includes(f))out.push(`${played} spends time on the edge of the board instead of developing pieces.`);
+if(!out.length)out.push(`After ${played}, ${me}'s winning chances drop by ${Math.round(cl.drop)}%.`);
+return out;}
 function explainPly(rv,k){
 const s=rv.states[k],a=rv.res[k],b=rv.res[k+1],cl=classify(rv,k);if(!cl)return null;
-const mover=s.turn,opp=mover==="w"?"Black":"White",me=mover==="w"?"White":"Black",played=rv.sans[k];
+const mover=s.turn,opp=SIDE(OTHER(mover)),played=rv.sans[k];
 const playedMove=legal(s,rv.states[k+1].last[0]).find(x=>x.to===rv.states[k+1].last[1]&&apply(s,x).b.join()===rv.states[k+1].b.join());
 const bestSan=cl.bm?san(s,cl.bm):null,out=[];
-if(cl.c==="book")out.push(`${played} is a known opening move${OPEN.get(openKey(rv.states[k+1]))?` (${OPEN.get(openKey(rv.states[k+1]))[1]})`:""}.`);
+// Missed chance: the opponent just blundered and the best move punished it
+const prev=k>0?classify(rv,k-1):null;
+const bestGain=cl.bm?(()=>{const st=walkPv(s,a.pv,4);return matFor(st[st.length-1],mover)-matFor(s,mover);})():0;
+const missed=prev&&["mistake","blunder"].includes(prev.c)&&cl.c!=="best"&&cl.drop>=8&&(bestGain>=2||(a.mate!=null&&(mover==="w"?a.mate>0:a.mate<0)));
+if(cl.c==="book")out.push(`${played} is a known opening move${OPEN&&OPEN.get(openKey(rv.states[k+1]))?` (${OPEN.get(openKey(rv.states[k+1]))[1]})`:""}.`);
 if(cl.c==="best"){
-const why=playedMove?moveIdea(s,playedMove,a.pv,mover,k):"";
-out.push(`${played} is exactly what Stockfish would play`+(a.mate!=null&&(mover==="w"?a.mate>0:a.mate<0)?` — it leads to checkmate in ${Math.abs(a.mate)}.`:why?` — it ${why}.`:"."));
+ const why=playedMove?moveIdea(s,playedMove,a.pv,mover,k):"";
+ out.push(`${played} is exactly what Stockfish would play`+(a.mate!=null&&(mover==="w"?a.mate>0:a.mate<0)&&why!=="delivers checkmate"?` — it leads to checkmate in ${Math.abs(a.mate)}.`:why?` — it ${why}.`:"."));
 }else if(bestSan&&cl.c!=="book"){
-let why=moveIdea(s,cl.bm,a.pv,mover,k);
-const mateFor=a.mate!=null&&(mover==="w"?a.mate>0:a.mate<0);
-const threat=cl.drop>=10?pvSan(rv.states[k+1],b.pv,1)[0]:null;
-if(!why&&threat)why=`stops ${opp}'s threat of ${threat}`;
-out.push(`The best move was ${bestSan}`+(mateFor?`, which forces checkmate in ${Math.abs(a.mate)} (${pvSan(s,a.pv,6).join(" ")}).`:why?` — it ${why}.`:", keeping the position under control."));
-if(cl.drop>=10){
-const oppMate=b.mate!=null&&(mover==="w"?b.mate<0:b.mate>0);
-const st=walkPv(rv.states[k+1],b.pv,4),loss=matFor(rv.states[k+1],mover)-matFor(st[st.length-1],mover),reply=pvSan(rv.states[k+1],b.pv,4);
-if(oppMate)out.push(`After ${played}, ${opp} can force checkmate in ${Math.abs(b.mate)}, starting with ${reply[0]}.`);
-else if(loss>=1&&reply.length)out.push(`${played} lets ${opp} win ${gainWord(loss)} with ${reply.join(" ")}.`);
-else out.push(`After ${played}, ${me}'s winning chances drop by ${Math.round(cl.drop)}%.`);
-}
+ if(missed)out.push(`Missed chance! ${opp}'s last move was a mistake, and you could have punished it.`);
+ const mateFor=a.mate!=null&&(mover==="w"?a.mate>0:a.mate<0);
+ let why=moveIdea(s,cl.bm,a.pv,mover,k);
+ if(!why&&cl.drop>=10){const th=pvSan(rv.states[k+1],b.pv,1)[0];if(th)why=`stops ${opp}'s idea of ${th}`;}
+ out.push(`The best move was ${bestSan}`+(mateFor&&why!=="delivers checkmate"?`, which forces checkmate in ${Math.abs(a.mate)} (${pvSan(s,a.pv,6).join(" ")}).`:why?` — it ${why}.`:", keeping the position under control."));
+ if(cl.drop>=10)out.push(...whyWorse(rv,k,cl));
+ else if(playedMove){const w=moveIdea(s,playedMove,b.pv,mover,k);if(w&&cl.c!=="inaccuracy")out.push(`${played} is still fine — it ${w}.`);}
 }else if(cl.c!=="book")out.push(`${played} was fine.`);
 out.push(`Evaluation: ${evalText(a)} before → ${evalText(b)} after.`);
 return {cl,text:out.join(" "),bestSan,played};
-}
-async function askClaude(k){
-const rv=review;if(!rv)return;
-const ex=explainPly(rv,k);if(!ex)return;
-rv.claude[k]={text:"",busy:true};render();
-let sample=null;try{sample=window.claude&&window.claude.use?await window.claude.use("sample"):null;}catch(e){sample=null;}
-if(!sample){rv.claude[k]={text:"Explanations work when this page is opened on claude.ai.",busy:false,err:true};render();return;}
-const s=rv.states[k],a=rv.res[k],b=rv.res[k+1];
-const prompt=`You are a friendly chess coach. Explain one move from a game to a casual player in 3 to 4 short sentences of plain text (no markdown, no lists). Say what the best move does (its idea, threat or tactic) and why the move that was played is worse. Use only the facts below; do not invent other moves.
-Position before the move (FEN): ${fenOf(s,k)}
-Side to move: ${s.turn==="w"?"White":"Black"}
-Move played: ${rv.sans[k]} (rated ${CLS[ex.cl.c][0]})
-Stockfish's best move: ${ex.bestSan||"same as played"}
-Stockfish's main line after the best move: ${pvSan(s,a.pv,8).join(" ")||"n/a"}
-Opponent's best reply after the move played: ${pvSan(rv.states[k+1],b.pv,6).join(" ")||"n/a"}
-Evaluation (White's view): ${evalText(a)} before, ${evalText(b)} after the move played.`;
-try{
-const r=await sample(prompt,{modelTier:"quick",onText:({text})=>{if(review===rv){rv.claude[k]={text,busy:true};drawReview();}}});
-rv.claude[k]={text:r.text,busy:false};
-}catch(e){rv.claude[k]={text:e&&e.code==="not_granted"?"Claude access wasn't allowed. Allow it when asked to get explanations.":e&&e.code==="rate_limited"?"Claude is busy — try again in a minute.":"Couldn't get an explanation right now. Try again.",busy:false,err:true};}
-if(review===rv)render();
 }
 function endReview(){stopPlay();browse=null;
 if(review&&review.states.length===hist.length+1&&review.res.every(Boolean)){liveEv=review.res.slice();liveCls=[];liveTok++;}
@@ -15254,7 +16254,7 @@ const n=rv.sans.length,analyzed=rv.res.filter(Boolean).length;
 const cls=[];for(let k=0;k<n;k++)cls.push(classify(rv,k));
 const acc={w:[],b:[]},cnt={w:{},b:{}};
 cls.forEach((c,k)=>{if(!c)return;const side=k%2===0?rv.states[0].turn:(rv.states[0].turn==="w"?"b":"w");acc[side].push(c.acc);cnt[side][c.c]=(cnt[side][c.c]||0)+1;});
-const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):"–";
+const GA=gameAcc(rv),avg=a=>{const v=a===acc.w?GA.w:GA.b;return v==null?"–":v.toFixed(1);};
 let h=`<div class="revhead"><div class="oplabel">Game review</div><button id="revClose" class="small">Back to game</button></div>`;
 if(rv.err)h+=`<p class="opnote">${esc(rv.err)}</p>`;
 else if(!rv.done)h+=`<div class="revprog"><div style="width:${Math.round(analyzed/rv.states.length*100)}%"></div></div><p class="opnote">Stockfish is checking every move… ${analyzed}/${rv.states.length}</p>`;
@@ -15274,9 +16274,7 @@ if(!ex)h+=`<p class="opnote">Analyzing ${num}${dots} ${esc(rv.sans[k])}…</p>`;
 else{
 const [nm,sym,c]=CLS[ex.cl.c];
 h+=`<div class="exhead"><b>${num}${dots} ${esc(ex.played)}</b><span class="badge" style="background:${c}">${sym} ${nm}</span></div><p>${esc(ex.text)}</p>`;
-const cl=rv.claude[k];
-if(cl)h+=`<div class="claude${cl.err?" err":""}">${cl.busy&&!cl.text?'<span class="spin"></span> Check is thinking…':esc(cl.text)}</div>`;
-if(!cl||(!cl.busy&&cl.err))h+=`<button id="askClaude" class="small">Explain with Check</button>`;
+
 }
 h+=`</div>`;
 }else h+=`<div class="explain"><p class="opnote">Pick a move below, or use the left and right arrow keys, to see what Stockfish thinks.</p></div>`;
@@ -15287,18 +16285,25 @@ const cell=j=>{if(j>=n)return "<span></span>";const c=cls[j];return `<button cla
 h+=`<li><span class="n">${k/2+1}.</span>${cell(k)}${cell(k+1)}</li>`;
 }
 h+="</ol>";
+const keepSc=[];{let e=box;while(e){if(e.scrollHeight>e.clientHeight)keepSc.push([e,e.scrollTop]);e=e.parentElement;}}
+const oldRm=box.querySelector(".revmoves"),oldRmT=oldRm?oldRm.scrollTop:0;
 box.innerHTML=h;
+keepSc.forEach(([e,t])=>{e.scrollTop=t;});{const nr=box.querySelector(".revmoves");if(nr)nr.scrollTop=oldRmT;}
 $("revClose").onclick=()=>{if(editRun)editRun.stop=true;endReview();};$("watchEdit").onclick=watchEdit;$("revPrev").onclick=()=>{stopPlay();reviewGo(rv.sel-1);};$("revNext").onclick=()=>{stopPlay();reviewGo(rv.sel+1);};
-if($("askClaude"))$("askClaude").onclick=()=>askClaude(rv.sel);
+
 box.querySelectorAll(".rm").forEach(b=>b.onclick=()=>reviewGo(+b.dataset.k));
 const g=$("evGraph");g.onclick=e=>{const r=g.getBoundingClientRect(),i=Math.round((e.clientX-r.left)/r.width*(rv.states.length-1));reviewGo(i-1);};
-const cur=box.querySelector(".rm.cur");if(cur)cur.scrollIntoView({block:"nearest"});
+const cur=box.querySelector(".rm.cur");if(cur&&rv._scSel!==rv.sel){rv._scSel=rv.sel;cur.scrollIntoView({block:"nearest"});}
 }
 function syncMode(){
-const bot=vsBot();$("colorWrap").style.display=bot?"":"none";$("timeWrap").style.display=bot?"":"none";$("jumpWrap").style.display=bot?"none":"";
-if(bot)startEngine();
+const bot=vsBot();$("colorWrap").style.display=bot?"":"none";if($("botEngWrap"))$("botEngWrap").classList.toggle("hidden",!(bot&&LC0));$("timeWrap").style.display=bot?"":"none";$("jumpWrap").style.display=bot?"none":"";
+if(bot)startEngine();if(bot&&useLeela())startLeela();
 }
 function handOver(){curNames=null;setTimeout(()=>{if(typeof hackPrepare==="function")hackPrepare();},60);cancelThink();select(-1);render();if(sanHist.length)recordGame();maybeBot();}
+if(LC0){try{const v=localStorage.getItem("checkBotEng");if(v==="lc0"||v==="sf")$("botEng").value=v;}catch(e){}
+ $("mode").querySelector('option[value="sf"]').textContent="Computer (max strength)";
+ $("jumpSide").querySelectorAll("option").forEach(o=>o.textContent=o.textContent.replace("Stockfish","Computer"));$("jumpIn").textContent="Computer jumps in";
+ $("botEng").addEventListener("change",()=>{try{localStorage.setItem("checkBotEng",$("botEng").value);}catch(e){}lcMsg="";cancelThink();if(useLeela())startLeela();syncMode();render();maybeBot();});}
 $("mode").addEventListener("change",()=>{syncMode();if(vsBot())flipped=human()==="b";handOver();});
 $("side").addEventListener("change",()=>{flipped=human()==="b";handOver();});
 $("jumpIn").addEventListener("click",()=>{
@@ -15915,6 +16920,16 @@ $("psForm").addEventListener("submit",e=>{e.preventDefault();search($("psInput")
 $("psX").addEventListener("click",closePlayerSearch);
 dlg.addEventListener("click",e=>{if(e.target===dlg)return closePlayerSearch();const v=e.target.closest("[data-psv]"),r=e.target.closest("[data-psr]");if(v)showSearchedGame(psGames[+v.dataset.psv],false);if(r)showSearchedGame(psGames[+r.dataset.psr],true);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dlg.classList.contains("hidden"))closePlayerSearch();});}
+// ---- Credits & licenses ----
+{const d=$("lcDlg");const open=()=>{d.classList.remove("hidden");};const close=()=>d.classList.add("hidden");
+document.querySelectorAll("[data-credits]").forEach(b=>b.addEventListener("click",open));
+$("lcX").addEventListener("click",close);d.addEventListener("click",e=>{if(e.target===d)close();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!d.classList.contains("hidden"))close();});}
+// ---- Terms of Use page ----
+{const d=$("tsDlg");const open=()=>{d.classList.remove("hidden");d.scrollTop=0;};const close=()=>d.classList.add("hidden");
+document.querySelectorAll("[data-terms]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();const c=$("lcDlg");if(c)c.classList.add("hidden");open();}));
+$("tsX").addEventListener("click",close);$("tsBack").addEventListener("click",close);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!d.classList.contains("hidden"))close();});}
 window.__chess={fenState,attackedSq(s,k){return attacked(s.b,k,s.turn==="w"?"b":"w");},startLesson,LESSONS,get lesson(){return lesson},doMoveSan(t){const m=allLegal(S).find(x=>san(S,x).replace(/[+#]/g,"")===t);if(m)doMove(m);return !!m;},importPgn,setAnalyzer(f){analyzer=f;},get review(){return review},get S(){return S},legal,allLegal,apply,tryMove,fresh,san,openKey,set S(v){S=v;render();},get board3d(){return c3d;},get dimMode(){return dimMode;}};
 }
 </script>

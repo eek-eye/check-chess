@@ -1,4 +1,4 @@
-// Gives the Check panel a small, safe bridge to the native Stockfish engine and updates.
+// Gives the Check panel a small, safe bridge to the native engines (Stockfish and Leela) and updates.
 const { contextBridge, ipcRenderer } = require("electron");
 
 const info = ipcRenderer.sendSync("sf-info");
@@ -12,6 +12,21 @@ contextBridge.exposeInMainWorld("checkNative", {
   send: (line) => ipcRenderer.send("sf-send", String(line)),
   stop: () => ipcRenderer.send("sf-stop"),
   onLine: (fn) => { listener = fn; },
+});
+
+// Leela Chess Zero (only shows in the panel when lc0 and a network file are included in the app)
+let lc0 = null;
+try { lc0 = ipcRenderer.sendSync("lc0-info"); } catch (e) { lc0 = null; }
+let lcListener = null;
+ipcRenderer.on("lc0-line", (e, line) => { if (lcListener) lcListener(line); });
+contextBridge.exposeInMainWorld("checkLeela", {
+  available: !!(lc0 && lc0.available),
+  net: (lc0 && lc0.net) || null,
+  threads: (lc0 && lc0.threads) || 1,
+  start: () => ipcRenderer.send("lc0-start"),
+  send: (line) => ipcRenderer.send("lc0-send", String(line)),
+  stop: () => ipcRenderer.send("lc0-stop"),
+  onLine: (fn) => { lcListener = fn; },
 });
 
 let updateListener = null;

@@ -6,6 +6,8 @@ const fs = require("fs");
 const path = require("path");
 const https = require("https");
 const http = require("http");
+const crypto = require("crypto");
+const { spawn } = require("child_process");
 
 const RELEASES_PAGE = "https://github.com/eek-eye/check-chess/releases/latest";
 const LATEST_API = "https://api.github.com/repos/eek-eye/check-chess/releases/latest";
@@ -109,9 +111,60 @@ async function checkBanner() {
   send({ kind: "banner", version: latest, url: RELEASES_PAGE });
 }
 
+// Windows installed app: remember a downloaded update so the next launch can
+// install it even if the previous session ended without installing it.
+function pendingPath() {
+  return path.join(app.getPath("userData"), "pending-windows-update.json");
+}
+function clearPending() {
+  try { fs.unlinkSync(pendingPath()); } catch (e) {}
+}
+async function hashFile(file) {
+  return await new Promise((resolve, reject) => {
+    const h = crypto.createHash("sha512");
+    fs.createReadStream(file).on("error", reject).on("data", (d) => h.update(d)).on("end", () => resolve(h.digest("base64")));
+  });
+}
+function savePending(info) {
+  try {
+    if (!info || !info.version || !autoUpdater) return;
+    const file = autoUpdater.installerPath;
+    if (!file || path.extname(file).toLowerCase() !== ".exe") return;
+    const meta = JSON.parse(fs.readFileSync(path.join(path.dirname(file), "update-info.json"), "utf8"));
+    if (meta.fileName !== path.basename(file) || !meta.sha512) return;
+    fs.writeFileSync(pendingPath(), JSON.stringify({ version: info.version, file, sha512: meta.sha512 }));
+  } catch (e) {}
+}
+
+// Returns true when an update installer was started and this launch should exit.
+async function installPendingOnLaunch() {
+  if (process.platform !== "win32" || isPortable()) return false;
+  let pending;
+  try { pending = JSON.parse(fs.readFileSync(pendingPath(), "utf8")); } catch (e) { return false; }
+  // Try each recorded download only once, so a failed installer cannot cause a loop.
+  clearPending();
+  try {
+    if (!canSelfUpdate() || !pending || !pending.version || cmpVersion(pending.version, app.getVersion()) <= 0) return false;
+    const file = pending.file;
+    if (typeof file !== "string" || !path.isAbsolute(file) || path.extname(file).toLowerCase() !== ".exe") return false;
+    if (await hashFile(file) !== pending.sha512) return false;
+    await new Promise((resolve, reject) => {
+      const child = spawn(file, ["--updated", "/S", "--force-run"], { detached: true, stdio: "ignore", windowsHide: true });
+      child.once("error", reject);
+      child.once("spawn", () => { child.unref(); resolve(); });
+    });
+    app.releaseSingleInstanceLock();
+    app.exit(0);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function setupAutoUpdater() {
   autoUpdater = require("electron-updater").autoUpdater;
   autoUpdater.autoDownload = true;
+  // On quit, electron-updater installs with /S (silent) and leaves the closed app closed.
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.allowPrerelease = false;
   autoUpdater.logger = { info: log, warn: log, error: log, debug: log };
@@ -130,6 +183,7 @@ function setupAutoUpdater() {
   });
   autoUpdater.on("update-downloaded", (info) => {
     send({ kind: "ready", version: info && info.version ? info.version : "" });
+    if (process.platform === "win32") savePending(info);
   });
   autoUpdater.on("update-not-available", () => {
     if (state.kind !== "ready") send({ kind: "none" });
@@ -161,7 +215,15 @@ function installUpdates(winGetter) {
   ipcMain.handle("update-state", () => state);
   ipcMain.on("update-restart", () => {
     if (!autoUpdater || state.kind !== "ready") return;
-    try { autoUpdater.quitAndInstall(false, true); } catch (e) {}
+    try {
+      if (process.platform === "win32") {
+        clearPending();
+        // Silent install, then relaunch Check. No setup wizard.
+        autoUpdater.quitAndInstall(true, true);
+      } else {
+        autoUpdater.quitAndInstall(false, true);
+      }
+    } catch (e) {}
   });
   ipcMain.on("update-dismiss", (_e, version) => {
     if (typeof version === "string" && version) rememberDismiss(version);
@@ -223,4 +285,4 @@ function attachUpdateUi(win) {
   win.webContents.on("did-finish-load", inject);
 }
 
-module.exports = { installUpdates, attachUpdateUi, canSelfUpdate };
+module.exports = { installUpdates, attachUpdateUi, canSelfUpdate, installPendingOnLaunch };

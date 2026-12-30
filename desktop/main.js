@@ -5,7 +5,7 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const { spawn } = require("child_process");
-const { installUpdates, attachUpdateUi } = require("./updater");
+const { installUpdates, attachUpdateUi, installPendingOnLaunch } = require("./updater");
 require("./leela").setupLeela();
 
 const EXE = process.platform === "win32" ? "stockfish.exe" : "stockfish";
@@ -161,7 +161,13 @@ if (!app.requestSingleInstanceLock()) {
     win.show();
     win.focus();
   });
-  app.whenReady().then(() => { createSplash(); createWindow(); installUpdates(() => win); });
+  app.whenReady().then(async () => {
+    // Install a previously downloaded Windows update silently before showing the app.
+    let installing = false;
+    try { installing = await installPendingOnLaunch(); } catch (e) {}
+    if (installing) return;
+    createSplash(); createWindow(); installUpdates(() => win);
+  });
   app.on("before-quit", stopEngine);
   app.on("window-all-closed", () => app.quit());
 }

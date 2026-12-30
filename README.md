@@ -2,7 +2,7 @@
 
 Check is a chess analysis tool. Play against Stockfish, review your games, and explore chess openings.
 
-- Live site: https://check-chess.pages.dev
+- Live site: https://blundered.fyi
 - License worker: https://check-license.fuchendeonze.workers.dev
 
 ## Files

@@ -20,4 +20,4 @@ WRITTEN OFFER
 For at least three years after you received this copy of Check, the Check
 team will provide the complete corresponding source code of the Stockfish
 version included in it, at no charge, to anyone who asks. Contact us through
-https://check-chess.pages.dev.
+https://blundered.fyi.

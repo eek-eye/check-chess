@@ -1,9 +1,9 @@
 {
   "name": "check-chess",
   "productName": "Check",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Check: chess training with Stockfish 19",
-  "homepage": "https://check-chess.pages.dev",
+  "homepage": "https://blundered.fyi",
   "author": {
     "name": "Check",
     "email": "CHANGE-ME@example.com"

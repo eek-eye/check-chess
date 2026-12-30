@@ -87,6 +87,64 @@ function setupLeela() {
   ipcMain.on("lc0-stop", () => stopLeela());
 
   app.on("will-quit", stopLeela);
+  // ---- Maia: human-like networks run by the same lc0 program ----
+  // Files: engine/<windows|linux>/lc0/maia/maia-1100.pb.gz ... maia-1900.pb.gz (and maia-2200.pb.gz if you add it)
+  ipcMain.on("maia-info", (e) => {
+    e.returnValue = { available: !!(leelaExe() && maiaRatings().length), ratings: maiaRatings() };
+  });
+  ipcMain.on("maia-start", (e, rating) => {
+    stopMaia();
+    const wc = e.sender;
+    const send = (line) => { if (!wc.isDestroyed()) wc.send("maia-line", line); };
+    const exe = leelaExe(), r = parseInt(rating, 10), net = path.join(maiaDir(), "maia-" + r + ".pb.gz");
+    if (!exe || !maiaRatings().includes(r) || !fs.existsSync(net)) { send("__EXIT__"); return; }
+    if (process.platform !== "win32") { try { fs.chmodSync(exe, 0o755); } catch (err) {} }
+    try {
+      mz = spawn(exe, ["--weights=" + net], { windowsHide: true, cwd: path.dirname(exe) });
+    } catch (err) {
+      mz = null; send("__EXIT__"); return;
+    }
+    mz.stdin.on("error", () => {});
+    let buf = "";
+    mz.stdout.on("data", (d) => {
+      buf += d.toString();
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).replace(/\r$/, "");
+        buf = buf.slice(i + 1);
+        send(line);
+      }
+    });
+    const me = mz;
+    const gone = () => { if (mz === me) mz = null; send("__EXIT__"); };
+    mz.on("exit", gone);
+    mz.on("error", gone);
+  });
+  ipcMain.on("maia-send", (e, line) => {
+    if (mz && mz.stdin.writable) { try { mz.stdin.write(String(line) + "\n"); } catch (err) {} }
+  });
+  ipcMain.on("maia-stop", () => stopMaia());
+  app.on("will-quit", stopMaia);
 }
 
-module.exports = { setupLeela, stopLeela };
+function maiaDir() {
+  return path.join(leelaDir(), "maia");
+}
+function maiaRatings() {
+  try {
+    return fs.readdirSync(maiaDir())
+      .map((f) => (f.match(/^maia-(\d{3,4})\.pb\.gz$/i) || [])[1])
+      .filter(Boolean).map(Number).sort((a, b) => a - b);
+  } catch (e) {
+    return [];
+  }
+}
+let mz = null;
+function stopMaia() {
+  if (!mz) return;
+  try { if (mz.stdin.writable) mz.stdin.write("quit\n"); } catch (e) {}
+  try { mz.kill(); } catch (e) {}
+  mz = null;
+}
+
+module.exports = { setupLeela, stopLeela, stopMaia };

@@ -29,6 +29,20 @@ contextBridge.exposeInMainWorld("checkLeela", {
   onLine: (fn) => { lcListener = fn; },
 });
 
+// Maia (human-like engine; only shows when its network files are included in the app)
+let maia = null;
+try { maia = ipcRenderer.sendSync("maia-info"); } catch (e) { maia = null; }
+let mzListener = null;
+ipcRenderer.on("maia-line", (e, line) => { if (mzListener) mzListener(line); });
+contextBridge.exposeInMainWorld("checkMaia", {
+  available: !!(maia && maia.available),
+  ratings: (maia && maia.ratings) || [],
+  start: (rating) => ipcRenderer.send("maia-start", Number(rating)),
+  send: (line) => ipcRenderer.send("maia-send", String(line)),
+  stop: () => ipcRenderer.send("maia-stop"),
+  onLine: (fn) => { mzListener = fn; },
+});
+
 let updateListener = null;
 ipcRenderer.on("update-status", (_e, status) => { if (updateListener) updateListener(status); });
 contextBridge.exposeInMainWorld("checkUpdates", {

@@ -1,0 +1,58 @@
+CHECK — THIRD-PARTY LICENSES AND NOTICES
+========================================
+
+CHESS PIECES — cburnett
+=======================
+
+The chess piece artwork is the "cburnett" set by Colin M. L. Burnett.
+Copyright (C) Colin M. L. Burnett.
+
+Licensed under the GNU General Public License, version 2 or (at your option)
+any later version. Distributed WITHOUT ANY WARRANTY.
+
+Source: https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+Also published in Lichess: https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+
+GNU GPL v2: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+GNU GPL v3: https://www.gnu.org/licenses/gpl-3.0.html
+
+OPENINGS — Lichess chess-openings
+=================================
+
+Opening names and lines come from the Lichess chess-openings database.
+Source: https://github.com/lichess-org/chess-openings
+
+Released into the public domain under CC0 1.0 Universal (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+3D BOARD — three.js r188 (MIT License)
+======================================
+Source: https://github.com/mrdoob/three.js/releases/tag/r188
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+CHESS ENGINE — Stockfish
+========================
+Stockfish is licensed under the GNU General Public License v3.
+Source: https://github.com/official-stockfish/Stockfish/tree/sf_19
+stockfish.js: https://github.com/nmrugg/stockfish.js

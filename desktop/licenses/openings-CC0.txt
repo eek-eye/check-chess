@@ -1,0 +1,8 @@
+OPENINGS — Lichess chess-openings
+=================================
+
+Opening names and lines come from the Lichess chess-openings database.
+Source: https://github.com/lichess-org/chess-openings
+
+Released into the public domain under CC0 1.0 Universal (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/

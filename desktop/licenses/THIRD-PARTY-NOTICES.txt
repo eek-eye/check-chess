@@ -23,8 +23,10 @@ Stockfish project.
 
 OTHER COMPONENTS
 ----------------
-- Chess pieces: "cburnett" set by Colin M. L. Burnett — GNU GPL v2 or later.
-- Opening names and lines, puzzles: Lichess databases — CC0 (public domain).
+- Chess pieces: "cburnett" set by Colin M. L. Burnett — GNU GPL v2 or later
+  (see cburnett-pieces-NOTICE.txt).
+- Opening names and lines, puzzles: Lichess databases — CC0 (public domain)
+  (see openings-CC0.txt).
 - 3D board: three.js r188 — MIT License (see three.js-LICENSE.txt).
 - Browser fallback engine: stockfish.js (Stockfish 19 / Stockfish 10),
   GNU GPL v3 — https://github.com/nmrugg/stockfish.js

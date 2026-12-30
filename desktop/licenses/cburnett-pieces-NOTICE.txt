@@ -1,0 +1,14 @@
+CHESS PIECES — cburnett
+=======================
+
+The chess piece artwork is the "cburnett" set by Colin M. L. Burnett.
+Copyright (C) Colin M. L. Burnett.
+
+Licensed under the GNU General Public License, version 2 or (at your option)
+any later version. Distributed WITHOUT ANY WARRANTY.
+
+Source: https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+Also published in Lichess: https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+
+GNU GPL v2: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+GNU GPL v3: https://www.gnu.org/licenses/gpl-3.0.html

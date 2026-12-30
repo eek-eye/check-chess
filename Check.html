@@ -15683,7 +15683,7 @@ try{const t=$("pzTheme").value,d=$("pzDiff").value;
 const r=await fetch(`https://lichess.org/api/puzzle/next?angle=${encodeURIComponent(t)}&difficulty=${d}`,{headers:{Accept:"application/json"}});
 if(r.status===429)throw Object.assign(new Error("rl"),{rl:1});if(!r.ok)throw new Error("http "+r.status);
 startPuzzle(await r.json());}
-catch(e){say(e.rl?"Too many puzzles at once. Wait a minute, then try again.":(window.claude?"Puzzles can't load inside Claude, because Claude pages aren't allowed to connect to other websites. Open the downloaded panel (Check.html) to solve them.":"Couldn't load a puzzle. Check your internet connection and try again."));}
+catch(e){say(e.rl?"Too many puzzles at once. Wait a minute, then try again.":(window.claude?"Puzzles can't load inside Claude, because Claude pages aren't allowed to connect to other websites. Open the Check desktop app to solve them.":"Couldn't load a puzzle. Check your internet connection and try again."));}
 pzBusy=false;$("pzBtn").disabled=false;}
 function startPuzzle(data){
 const p=data.puzzle,g=data.game;const sol=(p.solution||[]).slice();if(!sol.length)return;
@@ -17381,6 +17381,7 @@ ${googleOnline?`<button class="gbtn" id="lkGoogle" type="button">${GICO}Sign in 
 <input id="lkKey" placeholder="CHK-..." spellcheck="false" autocomplete="off" aria-label="License key">
 <div class="row"><button class="go" id="lkGo">Activate</button>${CHECK_BUY?`<a class="b" href="${CHECK_BUY}" target="_blank" rel="noopener">Start 7-day free trial</a>`:""}</div>
 <div class="lkm" id="lkMsg" aria-live="polite"></div>
+${window.checkNative?"":`<div class="offlineNote" id="lkDesktop" style="margin:12px 0 0;padding-top:14px;border-top:1px solid #3c3a37"><a class="b" href="https://github.com/eek-eye/check-chess/releases/latest/download/Check-Setup.exe" target="_blank" rel="noopener" style="background:#81b64c;color:#0e0e0f">Download for Windows</a><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px"><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check.AppImage" target="_blank" rel="noopener">Linux AppImage</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/check.deb" target="_blank" rel="noopener">Linux deb</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check-Portable.exe" target="_blank" rel="noopener">Windows portable</a></div></div>`}
 <p class="small">7-day free trial, then $4.99 a month. Cancel any time from <a id="lkPortal" href="#" style="color:#7cbcff">Manage subscription</a>.</p></div>`;
 const show=()=>{if(!ov.isConnected)document.body.appendChild(ov);const k=get().key;if(k)$("lkKey").value=k;};
 const hide=()=>{ov.remove();};

@@ -20,6 +20,49 @@ function enginePath() {
 let win = null;
 let sf = null;
 
+// ---- Splash: the Check logo floats on the desktop while the app loads ----
+let splash = null;
+let splashShownAt = 0;
+const SPLASH_MIN_MS = 1800;
+
+function createSplash() {
+  splash = new BrowserWindow({
+    width: 420,
+    height: 520,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    hasShadow: false,
+    focusable: false,
+    show: false,
+    backgroundColor: "#00000000",
+    webPreferences: { contextIsolation: true, nodeIntegration: false },
+  });
+  splash.setIgnoreMouseEvents(true);
+  splash.loadFile(path.join(__dirname, "splash.html"));
+  splash.once("ready-to-show", () => { if (splash) { splash.show(); splashShownAt = Date.now(); } });
+  splash.on("closed", () => { splash = null; });
+}
+
+let splashDone = false;
+function finishSplash() {
+  if (splashDone) return;
+  splashDone = true;
+  const reveal = () => {
+    if (win && !win.isDestroyed()) { win.show(); win.focus(); }
+    if (splash && !splash.isDestroyed()) {
+      splash.webContents.executeJavaScript('document.body.classList.add("out")').catch(() => {});
+      setTimeout(() => { if (splash && !splash.isDestroyed()) splash.close(); }, 460);
+    }
+  };
+  const wait = splashShownAt ? Math.max(0, SPLASH_MIN_MS - (Date.now() - splashShownAt)) : 0;
+  setTimeout(reveal, wait);
+}
+
+
 function stopEngine() {
   if (!sf) return;
   try { sf.stdin.write("quit\n"); } catch (e) {}
@@ -34,6 +77,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 640,
     title: "Check",
+    show: false,
     backgroundColor: "#1d2129",
     icon: path.join(__dirname, "build", "icon.png"),
     autoHideMenuBar: true,
@@ -44,6 +88,9 @@ function createWindow() {
     },
   });
   win.loadFile(path.join(__dirname, "app", "index.html"));
+  win.once("ready-to-show", finishSplash);
+  // Safety net: never leave players staring at the splash.
+  setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) finishSplash(); }, 12000);
   attachUpdateUi(win);
 
   // External links (including Google sign-in on the online panel and subscription links) open in the player's default browser.
@@ -57,7 +104,11 @@ function createWindow() {
       shell.openExternal(url);
     }
   });
-  win.on("closed", () => { stopEngine(); win = null; });
+  win.on("closed", () => {
+    stopEngine();
+    win = null;
+    if (splash && !splash.isDestroyed()) splash.close();
+  });
 }
 
 // ---- Native Stockfish bridge ----
@@ -102,9 +153,14 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", () => {
-    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+    if (!win || win.isDestroyed()) return;
+    if (win.isMinimized()) win.restore();
+    // While the splash is up the main window is still hidden; bring it forward.
+    if (!win.isVisible()) finishSplash();
+    win.show();
+    win.focus();
   });
-  app.whenReady().then(() => { createWindow(); installUpdates(() => win); });
+  app.whenReady().then(() => { createSplash(); createWindow(); installUpdates(() => win); });
   app.on("before-quit", stopEngine);
   app.on("window-all-closed", () => app.quit());
 }

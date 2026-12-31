@@ -113,8 +113,19 @@ function createWindow() {
 }
 
 // ---- Native Stockfish bridge ----
+// Engines get about half the cores (max 4) and run below normal priority, so the panel stays smooth on laptops
+const ENGINE_THREADS = Math.max(1, Math.min(4, Math.floor(os.cpus().length / 2)));
+// Engine power (set from the panel): "low" = Performance, "below" = Smooth (default), "normal" = Max strength
+let enginePrio = "below";
+const PRIO = () => ({ low: os.constants.priority.PRIORITY_LOW, below: os.constants.priority.PRIORITY_BELOW_NORMAL, normal: os.constants.priority.PRIORITY_NORMAL })[enginePrio];
+function lowerPriority(proc) { try { if (proc && proc.pid) os.setPriority(proc.pid, PRIO()); } catch (e) {} }
+ipcMain.on("engine-priority", (e, lvl) => {
+  if (!["low", "below", "normal"].includes(lvl)) return;
+  enginePrio = lvl; lowerPriority(sf);
+  try { require("./leela").setPriority(lvl); } catch (err) {}
+});
 ipcMain.on("sf-info", (e) => {
-  e.returnValue = { available: !!enginePath(), threads: Math.max(1, os.cpus().length - 1) };
+  e.returnValue = { available: !!enginePath(), threads: ENGINE_THREADS, cores: os.cpus().length };
 });
 
 ipcMain.on("sf-start", (e) => {
@@ -125,6 +136,7 @@ ipcMain.on("sf-start", (e) => {
   if (!p) { send("__EXIT__"); return; }
   try {
     sf = spawn(p, [], { windowsHide: true, cwd: path.dirname(p) });
+    lowerPriority(sf);
   } catch (err) {
     sf = null; send("__EXIT__"); return;
   }

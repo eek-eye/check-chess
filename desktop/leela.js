@@ -46,7 +46,7 @@ function setupLeela() {
     e.returnValue = {
       available: !!(exe && net),
       net: net ? path.basename(net) : null,
-      threads: Math.max(1, os.cpus().length - 1),
+      threads: Math.max(1, Math.min(4, Math.floor(os.cpus().length / 2))),
     };
   });
 
@@ -59,6 +59,7 @@ function setupLeela() {
     if (process.platform !== "win32") { try { fs.chmodSync(exe, 0o755); } catch (err) {} }
     try {
       lc = spawn(exe, ["--weights=" + net], { windowsHide: true, cwd: path.dirname(exe) });
+      applyPrio(lc);
     } catch (err) {
       lc = null; send("__EXIT__"); return;
     }
@@ -101,6 +102,7 @@ function setupLeela() {
     if (process.platform !== "win32") { try { fs.chmodSync(exe, 0o755); } catch (err) {} }
     try {
       mz = spawn(exe, ["--weights=" + net], { windowsHide: true, cwd: path.dirname(exe) });
+      applyPrio(mz);
     } catch (err) {
       mz = null; send("__EXIT__"); return;
     }
@@ -147,4 +149,8 @@ function stopMaia() {
   mz = null;
 }
 
-module.exports = { setupLeela, stopLeela, stopMaia };
+let prio = "below";
+function applyPrio(p) { try { if (p && p.pid) os.setPriority(p.pid, ({ low: os.constants.priority.PRIORITY_LOW, below: os.constants.priority.PRIORITY_BELOW_NORMAL, normal: os.constants.priority.PRIORITY_NORMAL })[prio]); } catch (e) {} }
+function setPriority(lvl) { prio = lvl; applyPrio(lc); applyPrio(mz); }
+
+module.exports = { setupLeela, stopLeela, stopMaia, setPriority };

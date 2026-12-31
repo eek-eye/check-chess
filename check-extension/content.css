@@ -1,0 +1,19 @@
+#check-review-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #46bd88;
+  color: #0d1f17 !important;
+  font: 700 15px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-decoration: none !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+#check-review-btn:hover { background: #5bd49d; }
+#check-review-btn span { font-size: 18px; }

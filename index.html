@@ -188,7 +188,7 @@ header .btn{min-height:44px;font-size:19px;padding:0 20px}
 <li>The installed app updates itself when there's a new version.</li>
 </ul>
 <div class="appdl"><a class="btn appmain" id="homeDl" href="https://github.com/eek-eye/check-chess/releases/latest/download/Check-Setup.exe">Download for Windows</a>
-<div class="appalts"><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check.AppImage">Linux AppImage</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/check.deb">Linux deb</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check-Portable.exe">Windows portable</a><a href="Check.html" download>Browser version</a></div>
+<div class="appalts"><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check.AppImage">Linux AppImage</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/check.deb">Linux deb</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check-Portable.exe">Windows portable</a><a href="Check.html" download>Browser version</a><a href="check-extension.zip" download>Browser extension</a></div>
 <p class="appnote">On Mac or Chromebook, use the browser version.</p></div>
 </div>
 <div class="win" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><span>Check</span></div>
@@ -281,7 +281,7 @@ open(`<span class="pill">${a.status==="trialing"?"Free trial"+(until?" until "+e
 <p>Install the Check desktop app, then sign in with this Google account or use your license key.</p>
 <div class="key" id="aKey">${esc(a.key||"")}</div><div class="row"><button class="lnk" id="aCopy">Copy license key</button></div>
 <div class="appdl"><a class="btn appmain" id="aDl" href="https://github.com/eek-eye/check-chess/releases/latest/download/Check-Setup.exe">Download for Windows</a>
-<div class="appalts"><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check.AppImage">Linux AppImage</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/check.deb">Linux deb</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check-Portable.exe">Windows portable</a><a href="Check.html" download>Browser version</a></div></div>
+<div class="appalts"><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check.AppImage">Linux AppImage</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/check.deb">Linux deb</a><a href="https://github.com/eek-eye/check-chess/releases/latest/download/Check-Portable.exe">Windows portable</a><a href="Check.html" download>Browser version</a><a href="check-extension.zip" download>Browser extension</a></div></div>
 <a class="btn ghost" href="play.html" id="aOpen" style="margin-top:18px">Open my panel online</a>
 <div class="row"><button class="lnk" id="aReset">Reset key to this device</button><button class="lnk" id="aPortal">Manage or cancel subscription</button><button class="lnk" id="aOut">Sign out</button></div><p class="small" id="aResetMsg"></p>`);
 $("aCopy").onclick=()=>navigator.clipboard.writeText(a.key||"").then(()=>$("aCopy").textContent="Copied");

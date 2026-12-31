@@ -8,6 +8,8 @@ ipcRenderer.on("sf-line", (e, line) => { if (listener) listener(line); });
 contextBridge.exposeInMainWorld("checkNative", {
   available: info.available,
   threads: info.threads,
+  cores: info.cores || (info.threads || 1) * 2,
+  setPriority: (lvl) => ipcRenderer.send("engine-priority", String(lvl)),
   start: () => ipcRenderer.send("sf-start"),
   send: (line) => ipcRenderer.send("sf-send", String(line)),
   stop: () => ipcRenderer.send("sf-stop"),

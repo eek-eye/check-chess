@@ -1,7 +1,7 @@
 {
   "name": "check-chess",
   "productName": "Check",
-  "version": "1.0.16",
+  "version": "1.0.17",
   "description": "Check: chess training with Stockfish 19",
   "homepage": "https://blundered.fyi",
   "author": {

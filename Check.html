@@ -577,6 +577,76 @@ button.primary:hover{background:#3a3834}
 @media(max-width:899px){.flyout{left:0;top:calc(100% + 4px)}}
 
 .pane.lpage{padding:0;gap:0;overflow:hidden}
+.pane.lpage{position:relative}
+.lsvhost{position:relative}
+.lslines>.lsline{flex:none}
+.lsv{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:#262421;color:#ecebe8;border-radius:inherit;overflow:hidden}
+.lsv.hidden{display:none}
+.lsv.in{animation:lsvIn .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes lsvIn{0%{opacity:0;filter:brightness(.2)}35%{opacity:1;filter:brightness(.35)}100%{opacity:1;filter:none}}
+.lsv.in .lsbody,.lsv.in .lsfoot{animation:lsvUp .5s .08s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lsvUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lshd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#1f1e1c;border-bottom:1px solid #0006}
+.lshd b{flex:1;text-align:center;font-size:17px;font-weight:800;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lshd .lsico{font-size:17px}
+.lsic{width:34px;height:34px;display:grid;place-items:center;border:0;background:none;color:#b8b6b1;border-radius:8px;cursor:pointer;padding:0;flex:none}
+.lsic:hover:not(:disabled){background:#ffffff12;color:#fff}.lsic:disabled{opacity:.3;cursor:default}
+.lsic svg{width:22px;height:22px}.lsic.sm{width:30px;height:30px}.lsic.sm svg{width:19px;height:19px}
+.lsnav{display:grid;grid-template-columns:1.35fr .75fr 1fr 1.15fr;border-bottom:1px solid #ffffff14;background:#22211f}
+.lsnav button{background:none;border:0;color:#a9a7a2;font-weight:700;font-size:14px;padding:11px 6px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;min-width:0}
+.lsnav button:hover{color:#fff}
+.lsnav button.on{color:#fff;border-bottom-color:#81b64c}
+.lsnav button:nth-child(3){border-left:1px solid #ffffff14}
+.lsnav button span{display:block;overflow:hidden;text-overflow:ellipsis}
+.lsbody{flex:1;overflow:auto;padding:22px 16px 10px;display:flex;flex-direction:column;gap:18px}
+.lsbody.ov{padding-top:14px;gap:12px;overflow:hidden}
+.lsbody.ov>*{flex:none}.lsbody.ov>.lslines{flex:1 1 auto;min-height:90px;overflow:auto;margin:0 -16px;padding:0 16px}
+.lscoach{display:flex;align-items:flex-end;gap:2px;margin-top:18px}
+.lsbody.ov .lscoach{margin-top:0}
+.lsav{width:62px;height:62px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 3px 10px #0007}
+.lsav svg{width:100%;height:100%;display:block}
+.lsbub{position:relative;flex:1;background:#fff;color:#2a2926;border-radius:12px;padding:12px 16px;margin-left:10px;margin-bottom:6px;font-size:15px;line-height:1.38;box-shadow:0 4px 14px #0006}
+.lsbub:before{content:"";position:absolute;left:-9px;bottom:12px;border:9px solid transparent;border-right-color:#fff;border-left:0}
+.lsbub b{display:block;font-size:16px;font-weight:700;margin-bottom:2px}.lsbub p{margin:6px 0 0}.lsbub b+p{margin-top:8px}
+.lsbub p:first-child{margin:0}
+.lsmoves{display:flex;flex-direction:column;font-size:14px;font-weight:700}
+.lsrow{display:grid;grid-template-columns:44px 1fr 1fr;align-items:center;padding:6px 12px;border-radius:4px}
+.lsrow:nth-child(even){background:#ffffff08}.lsn{color:#8c8a85}
+.lsm{display:inline-flex;align-items:center;gap:2px;justify-self:start;padding:2px 5px;border-radius:3px}
+.lsm.on{background:#ffffff26}
+.lsm .pz,.lsomv .pz{display:inline-block;position:static!important;width:1.2em;height:1.2em;background-size:contain;background-repeat:no-repeat;background-position:center;vertical-align:-3px;filter:none!important}
+.lsfoot{padding:10px 16px 12px;display:flex;flex-direction:column;gap:12px}
+.lsprog{height:10px;border-radius:6px;background:#3c3a37;overflow:hidden;flex:1}
+.lsprog i{display:block;height:100%;background:#81b64c;border-radius:6px;transition:width .35s}
+.lsbig{height:52px;border:0;border-radius:10px;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:#3c3a37;color:#e8e6e1;box-shadow:0 4px 0 #0005}
+.lsbig svg{width:22px;height:22px}
+.lsbig.go{background:#81b64c;color:#fff;box-shadow:0 4px 0 #537a2a}
+.lsbig.go:hover:not(:disabled){background:#8fc55a}
+.lsbig:disabled{opacity:.42;cursor:default}
+.lsbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#1f1e1c;border-top:1px solid #0006}
+.lsbar>span{display:flex;gap:4px;align-items:center}
+.lsmode{border:1px solid #ffffff22;background:#ffffff0d;color:#cfcdc8;border-radius:6px;font-size:12px;font-weight:700;padding:5px 10px;cursor:pointer}
+.lstabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #ffffff14}
+.lstabs button{background:none;border:0;color:#a9a7a2;font-weight:700;font-size:15px;padding:10px 0;cursor:pointer;border-bottom:3px solid transparent}
+.lstabs button.on{color:#fff;border-bottom-color:#fff}
+.lscnt{display:inline-block;background:#3c3a37;border-radius:4px;font-size:11px;padding:1px 6px;margin-left:4px}
+.lscard{display:flex;gap:12px;align-items:flex-start}
+.lscard .lpmini{width:70px;height:70px;flex:none}
+.lscard b{font-size:17px;font-weight:800;display:block}.lscard small{display:block;color:#a9a7a2;font-size:12.5px;line-height:1.35;margin-top:3px}
+.lsok{color:#81b64c}
+.lspct{display:flex;align-items:center;gap:8px;font-size:13px}.lspct b{font-size:13px}
+.lslines{display:flex;flex-direction:column;position:relative}
+.lslines:before{content:"";position:absolute;left:21px;top:16px;bottom:16px;width:2px;background:#3c3a37}
+.lsline{position:relative;display:flex;gap:12px;align-items:flex-start;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff0d;color:#cfcdc8;padding:11px 10px;cursor:pointer;border-left:3px solid transparent}
+.lsline:hover{background:#ffffff08}
+.lsline.cur{background:#ffffff0b;border-left-color:#81b64c;color:#fff}
+.lsdot{width:22px;height:22px;flex:none;color:#5b5955;background:#262421;border-radius:50%;z-index:1}
+.lsline.ok .lsdot{color:#81b64c}
+.lstx{display:flex;flex-direction:column;gap:3px;min-width:0}.lstx b{font-size:14px}.lstx small{color:#8c8a85;font-size:12px}
+.lsomv{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:13px;font-weight:700;color:#ecebe8}.lsomv i{color:#8c8a85;font-style:normal}.lsomv span{display:inline-flex;align-items:center}
+.lsduo{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.lsduo .lsbig{font-size:17px}
+.lpcard.on{box-shadow:inset 4px 0 0 #81b64c}
 .lphead{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px;border-bottom:1px solid #ffffff10;position:relative;font-size:19px}
 .lphead b{font-weight:800;color:#fff}.lpico{font-size:22px}
 .lpx{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;color:#9a9893;font-size:18px;min-height:34px;min-width:34px;cursor:pointer;border-radius:6px}
@@ -16498,6 +16568,99 @@ $("trHint").addEventListener("click",()=>{if(train){train.hint=true;if(train.mod
 $("trRetry").addEventListener("click",()=>train&&startLine(train.idx));
 $("trNext").addEventListener("click",()=>train&&nextLine()); $("trPrev").addEventListener("click",prevLine);
 $("trExit").addEventListener("click",endTrain);
+// ---- Openings panel: coach lesson screen + opening overview (replaces the small train bar while learning) ----
+const LSV={view:null,fam:null,tab:"learn",lastIdx:0,anim:0};
+function lsvPane(){return document.querySelector('[data-pane="lpage"]');}
+function lsvOn(){return !!(train&&LSV.view)||LSV.view==="over";}
+function lsvSanHtml(sn,side){const m=/^([KQRBN])(.*)$/.exec(sn);return m?`<span class="pz pz-${side}${m[1]}"></span>${esc(m[2])}`:esc(sn);}
+function lsvDesc(fam,lines,side){const l=lines[0];if(!l)return "";const toks=lineToks(l).slice(0,4);let mv="";toks.forEach((t,i)=>{mv+=(i%2?" ":(i?" ":"")+(i/2+1)+".")+t;});
+ const pl=typeof opPlayers==="function"?opPlayers(l[1]):null;
+ const who=pl?(Array.isArray(pl)?pl.slice(0,2).join(" and "):String(pl).replace(/^Famous players:\s*/i,"")):"";
+ return `Starts ${mv}. ${lines.length===1?"One line":lines.length+" lines"} to learn as ${side==="w"?"White":"Black"}${who?". Played by "+who:""}.`;}
+function lsvIdea(s,m,side){let t="";try{t=(typeof moveIdea==="function"?moveIdea(s,m,[],side,0):"")||"";}catch(e){}if(!t)try{t=(typeof quietIdea==="function"?quietIdea(s,m,0):"")||"";}catch(e){}
+ t=t||"It's the main move in this line.";t=t.charAt(0).toUpperCase()+t.slice(1);return /[.!?]$/.test(t)?t:t+".";}
+function lsvCoachText(){const t=train;if(!t)return {h:"",p:""};const l=t.lines[t.idx];
+ if(t.done){const clean=!(t.mode==="test"&&t.mistakes);return {h:clean?(TRAP_FAMS[t.fam]?"Trap sprung!":"Line complete!"):"Line finished",p:t.msg||""};}
+ const s=trS();if(s.turn!==t.side)return {h:t.ply?"Their move…":"Watch their move…",p:""};
+ const m=expectedMove();if(!m)return {h:"",p:""};const sn=san(s,m);
+ const last=t.ply>0?t.sans[t.sans.length-1]:null,theyMoved=last&&t.states[t.states.length-2]&&t.states[t.states.length-2].turn!==t.side;
+ if(t.wrong)return {h:t.wrong>=2?`Play ${sn}`:"Not quite",p:t.wrong>=2?"That's not the move in this line. Follow the arrow.":"That isn't the move in this line. Try again."};
+ if(t.mode==="test")return {h:t.hint?`Play ${sn}`:"Your move",p:t.hint?lsvIdea(s,m,t.side):(theyMoved?`They played ${last}. What's your move in this line?`:"What's the first move in this line?")};
+ return {h:`Play ${sn}`,p:(theyMoved?`They played ${last}. `:"")+lsvIdea(s,m,t.side)};}
+function lsvMoves(t){let h="";for(let i=0;i<t.sans.length;i+=2){const cur=i+2>=t.sans.length;h+=`<div class="lsrow${cur?" cur":""}"><span class="lsn">${i/2+1}.</span><span class="lsm${i===t.sans.length-1?" on":""}">${lsvSanHtml(t.sans[i],"w")}</span><span class="lsm${i+1===t.sans.length-1?" on":""}">${t.sans[i+1]?lsvSanHtml(t.sans[i+1],"b"):""}</span></div>`;}return h;}
+function lsvHead(back,title,mute){return `<div class="lshd"><button class="lsic" data-ls="${back}" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H5m6-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b>${title}</b>${mute?`<button class="lsic" data-ls="audio" aria-label="Coach voice" title="Coach voice">${coachAudioOn()?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}</button>`:'<span class="lsic"></span>'}</div>`;}
+function lsvTabs(mode,cnt){const c=LPCFG[LP.kind]||LPCFG.open;return `<div class="lsnav" role="tablist"><button data-lsnav="mine">${esc(c.mine)}</button><button data-lsnav="all">All</button><button data-lsnav="learn" class="${mode==="learn"?"on":""}">Learn</button><button data-lsnav="test" class="${mode==="test"?"on":""}">Practice${cnt?` <span class="lscnt">${cnt}</span>`:""}</button></div>`;}
+function lsvCoach(h,p){const C=coachGet();return `<div class="lscoach"><span class="lsav">${coachAv(C)}</span><div class="lsbub">${h?`<b>${lsvSanInline(h)}</b>`:""}${p?`<p>${lsvSanInline(p)}</p>`:""}</div></div>`;}
+function lsvSanInline(x){return esc(x);}
+function drawLsv(){const pane=lsvPane();if(!pane)return;const host=pane.closest("aside")||pane;let el=$("lsv");if(!el){el=document.createElement("div");el.id="lsv";el.className="lsv hidden";host.appendChild(el);}host.classList.add("lsvhost");
+ if(!train&&LSV.view==="lesson")LSV.view=null;
+ if(!LSV.view){el.classList.add("hidden");el.innerHTML="";return;}
+ el.classList.remove("hidden");
+ if(LSV.view==="lesson"){const t=train,l=t.lines[t.idx],ci=l[1].indexOf(": "),nm=REPF[t.fam]?l[1]:ci>0?l[1].slice(ci+2):famOf(l[1]);
+  const c=lsvCoachText(),pct=t.toks.length?Math.min(100,t.ply/t.toks.length*100):0,yourTurn=!t.done&&trS().turn===t.side;
+  const key=[t.idx,t.ply,t.wrong,t.done,t.hint,t.mode].join("|");
+  el.className="lsv lesson"+(LSV.anim?" in":"");
+  el.innerHTML=lsvHead("over",esc(nm),true)+lsvTabs(t.mode==="test"?"test":"learn",0)+`<div class="lsbody">${lsvCoach(c.h,c.p)}<div class="lsmoves">${lsvMoves(t)}</div></div>
+  <div class="lsfoot"><div class="lsprog"><i style="width:${pct}%"></i></div>
+  ${t.done?`<button class="lsbig go" data-ls="cont">Continue</button>`:yourTurn&&!t.hint?`<button class="lsbig" data-ls="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Hint</button>`:`<button class="lsbig go" disabled>Continue</button>`}</div>
+  <div class="lsbar"><span><button class="lsic sm" data-ls="retry" title="Restart this line" aria-label="Restart this line"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lsmode" data-ls="mode" title="Learn shows the moves; Test hides them">${t.mode==="learn"?"Learn":"Test"}</button></span>
+  <span><button class="lsic sm" data-ls="prev" title="Previous line" aria-label="Previous line"${!(t.hist&&t.hist.length)&&t.idx===0?" disabled":""}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lsic sm" data-ls="next" title="Next line" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></div>`;
+  if(LSV.said!==key){LSV.said=key;try{coachSpeak((c.h+". "+c.p).replace(/…/g,""));}catch(e){}}
+ }else{const fam=LSV.fam,lines=famLines(fam),side=LSV.side||famSide(fam),prog=loadProg(),sts=lines.map(l=>stat(prog,l,side));
+  const learnPct=lines.length?sts.filter(v=>v.p>0).length/lines.length*100:0,testPct=lines.length?sts.reduce((a,v)=>a+stars(v),0)/(lines.length*5)*100:0;
+  const toPractice=sts.filter(v=>v.p>0&&stars(v)<5).length,pct=LSV.tab==="learn"?learnPct:testPct,done=pct>=100;
+  const cur=Math.min(LSV.lastIdx,lines.length-1);
+  el.className="lsv over"+(LSV.anim?" in":"");
+  const pcs=(v)=>LSV.tab==="learn"?v.p>0:stars(v)===5;
+  const rows=lines.map((l,i)=>{const ci=l[1].indexOf(": "),nm=REPF[fam]?l[1]:ci>0?l[1].slice(ci+2):"Main line",toks=lineToks(l),ok=pcs(sts[i]);
+   let mv="";if(i===cur){mv=`<span class="lsomv">`+toks.map((t,k)=>(k%2?"":`<i>${k/2+1}.</i>`)+`<span>${lsvSanHtml(t,k%2?"b":"w")}</span>`).join(" ")+`</span>`;}
+   return `<button class="lsline${i===cur?" cur":""}${ok?" ok":""}" data-li="${i}"><span class="lsdot">${ok?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#1c1b19" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/></svg>'}</span><span class="lstx"><b>${esc(nm)}</b>${i===cur?mv:`<small>${Math.ceil(toks.length/2)} moves${LSV.tab==="test"?" · "+MLABEL[stars(sts[i])]:""}</small>`}</span></button>`;}).join("");
+  const nextI=lines.findIndex((l,i)=>!pcs(sts[i]));
+  const tip=done?(LSV.tab==="learn"?"You've learned every line. Repeat one, or switch to Practice to test yourself.":"Every line mastered. Great work!"):(sts.some(v=>v.p>0)?"Let's continue — pick a line below to keep learning.":"Pick a line below to start learning.");
+  el.innerHTML=lsvHead("close",`<span class="lsico">${LPCFG[LP.kind]?LPCFG[LP.kind].ico:"📚"}</span> ${esc(LPCFG[LP.kind]?LPCFG[LP.kind].t:"Openings")}`,true)+lsvTabs(LSV.tab==="test"?"test":"learn",toPractice)+
+  `<div class="lsbody ov">${lsvCoach("",tip)}
+  <div class="lscard"><span class="lpmini">${miniBoard(lines[0]?replay(lineToks(lines[0])).pop():null,side==="b")}</span><span><b>${esc(REPF[fam]?fam:fam.replace(/ course$/,""))}${done?' <span class="lsok">✓</span>':""}</b><small>${esc(lsvDesc(fam,lines,side))}</small></span></div>
+  <div class="lspct"><div class="lsprog"><i style="width:${pct}%"></i></div><b>${Math.round(pct)}%</b><span class="lptag">${side==="w"?"White":"Black"}</span></div>
+  <div class="lslines">${rows}</div></div>
+  <div class="lsfoot">${sts.some(v=>v.p>0)?`<div class="lsduo"><button class="lsbig go" data-ls="again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Repeat</button><button class="lsbig" data-ls="nextln"${lines.length<2?" disabled":""}>Next line<svg viewBox="0 0 24 24"><path d="M5 12h14m-6-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`:`<button class="lsbig go" data-ls="again"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Start</button>`}</div>
+  <div class="lsbar"><span></span><span><button class="lsic sm" data-ls="ofirst" aria-label="First line"><svg viewBox="0 0 24 24"><path d="M6 5v14m12-14-8 7 8 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lsic sm" data-ls="oprev" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lsic sm" data-ls="onext" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lsic sm" data-ls="olast" aria-label="Last line"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></div>`;
+  LSV.nextI=nextI;LSV.nLines=lines.length;
+  const c=el.querySelector(".lsline.cur");if(c&&LSV.anim)setTimeout(()=>c.scrollIntoView({block:"nearest"}),0);}
+ LSV.anim=0;}
+function lsvEnter(view){LSV.view=view;LSV.anim=1;drawLsv();}
+function lsvStartLine(i,mode){const fam=LSV.fam,side=LSV.side||famSide(fam);LSV.lastIdx=i;
+ if(!train||train.fam!==fam){const lines=famLines(fam);if(!lines.length)return;stopPlay();cancelThink();study=null;flipped=side==="b";train={fam,side,lines,idx:0,mode:mode||"learn"};}
+ train.mode=mode||train.mode;lsvEnter("lesson");startLine(i);}
+function lsvOverview(){if(train){LSV.fam=train.fam;LSV.side=train.side;LSV.lastIdx=train.idx;LSV.tab=train.mode==="test"?"test":"learn";}lsvEnter("over");}
+function lsvClose(){LSV.view=null;const t=train;if(t){train=null;select(-1);const l=t.lines[t.idx];try{loadOpening(l,true);}catch(e){render();}}drawLsv();try{drawLP();}catch(e){}}
+document.addEventListener("click",e=>{const el=$("lsv");if(!el||!el.contains(e.target))return;
+ const nv=e.target.closest("[data-lsnav]");if(nv){const w=nv.dataset.lsnav;
+  if(w==="learn"||w==="test"){if(LSV.view==="lesson"&&train){if(train.mode!==w){train.mode=w;LSV.tab=w;startLine(train.idx);}}else{LSV.tab=w;drawLsv();}return;}
+  lsvClose();LP.tab=w;LP.limit=60;try{showTab("lpage");drawLP();}catch(_){}return;}
+ const tb=e.target.closest("[data-lst]");if(tb){LSV.tab=tb.dataset.lst;drawLsv();return;}
+ const li=e.target.closest("[data-li]");if(li){const i=+li.dataset.li;if(LSV.lastIdx===i)lsvStartLine(i,LSV.tab==="test"?"test":"learn");else{LSV.lastIdx=i;drawLsv();}return;}
+ const b=e.target.closest("[data-ls]");if(!b||b.disabled)return;const a=b.dataset.ls,t=train;
+ if(a==="over"){if(t&&!t.done)t.msg="";lsvOverview();}
+ else if(a==="close")lsvClose();
+ else if(a==="audio"){const on=!coachAudioOn();try{localStorage.setItem("checkCoachAudio",on?"1":"0");}catch(_){}if(!on&&window.speechSynthesis)speechSynthesis.cancel();coachSaid="";LSV.said="";drawLsv();}
+ else if(a==="hint"&&t){t.hint=true;if(t.mode==="test")t.mistakes++;const m=expectedMove();if(m&&typeof markHint==="function")markHint(m.from,trS().b);render();}
+ else if(a==="cont"&&t)lsvOverview();
+ else if(a==="retry"&&t){lsvEnter("lesson");startLine(t.idx);}
+ else if(a==="mode"&&t){t.mode=t.mode==="learn"?"test":"learn";startLine(t.idx);}
+ else if(a==="next"&&t){LSV.anim=1;nextLine();}
+ else if(a==="prev"&&t){LSV.anim=1;prevLine();}
+ else if(a==="again")lsvStartLine(Math.max(0,LSV.lastIdx),LSV.tab==="test"?"test":"learn");
+ else if(a==="nextln"){const n=LSV.nLines||1,fam=LSV.fam,side=LSV.side||famSide(fam),prog=loadProg(),lines=famLines(fam);let j=-1;
+  for(let k=1;k<=n;k++){const c=(LSV.lastIdx+k)%n,v=stat(prog,lines[c],side);if(LSV.tab==="test"?stars(v)<5:!v.p){j=c;break;}}
+  if(j<0)j=(LSV.lastIdx+1)%n;lsvStartLine(j,LSV.tab==="test"?"test":"learn");}
+ else if(/^o(first|prev|next|last)$/.test(a)){const n=LSV.nLines||1;LSV.lastIdx=a==="ofirst"?0:a==="olast"?n-1:Math.max(0,Math.min(n-1,LSV.lastIdx+(a==="onext"?1:-1)));LSV.anim=1;drawLsv();}
+});
+// hook the trainer: any practice started goes into the lesson screen inside the Openings panel
+{const _st=startTrain;startTrain=function(fam,side,name){const r=_st.apply(this,arguments);if(train){LSV.fam=train.fam;LSV.side=train.side;LSV.lastIdx=train.idx;LSV.view="lesson";LSV.anim=1;try{showTab("lpage");}catch(e){}drawLsv();}return r;};}
+{const _sl=startLine;startLine=function(i){const r=_sl.apply(this,arguments);if(train)LSV.lastIdx=train.idx;if(LSV.view==="over"&&train){LSV.view="lesson";LSV.anim=1;}return r;};}
+{const _et=endTrain;endTrain=function(){LSV.view=null;const r=_et.apply(this,arguments);drawLsv();return r;};}
+{const _dtb=drawTrainBar;drawTrainBar=function(){const r=_dtb.apply(this,arguments);const bar=$("trainBar");if(bar&&train&&LSV.view)bar.classList.add("hidden");try{drawLsv();}catch(e){}return r;};}
+
 
 // ===== Checkmate cinematic effect =====
 const FXKEY="chessFx";

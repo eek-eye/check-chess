@@ -29,6 +29,10 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
 .hidden{display:none!important}
 #board{position:relative}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.uov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+html body #board .sq.uam{box-shadow:inset 0 0 0 999px var(--uam)}
+html body #board .sq.pmsq{box-shadow:inset 0 0 0 999px rgba(214,60,60,.62)}
+
 button.small{min-height:36px;padding:0 12px;font-size:13px}
 .revhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .revprog{height:6px;background:#00000040;border-radius:9px;overflow:hidden;margin-top:10px}.revprog div{height:100%;background:var(--brass);transition:width .3s}
@@ -14763,6 +14767,58 @@ const p=S.b[i];
 if(p&&col(p)===S.turn){select(i);drag={from:i,x:e.clientX,y:e.clientY,moved:false};boardEl.setPointerCapture(e.pointerId);render();}
 else{select(-1);render();}
 });
+// ---- right-click arrows + square highlights, and premoves vs the bot ----
+const UA={arrows:new Map(),marks:new Map(),rs:-1,prev:null,key:""},PM={sel:-1,from:-1,to:-1,drag:null};
+const UA_COL={n:"255,170,0",s:"130,190,60",c:"72,140,230",a:"235,200,40"},UA_SQ={n:"235,97,80",s:"130,190,60",c:"72,140,230",a:"235,200,40"};
+const uaMod=e=>e.shiftKey?"s":e.ctrlKey||e.metaKey?"c":e.altKey?"a":"n";
+const pmOK=()=>{try{return vsBot()&&botTurn()&&!pview&&!(review&&review.on)&&!study&&!train&&!lesson&&!isEve()&&!outcome().over&&!pendingPromo;}catch(e){return false;}};
+const pmLive=()=>{try{return vsBot()&&!pview&&!(review&&review.on)&&!study&&!train&&!lesson&&!isEve()&&!outcome().over;}catch(e){return false;}};
+function uaCtr(i){const r=i>>3,f=i&7;return [(flipped?7-f:f)+.5,(flipped?7-r:r)+.5];}
+function uaArrowSvg(a,b,rgb,op){const [x1,y1]=uaCtr(a),[x2,y2]=uaCtr(b),dx=x2-x1,dy=y2-y1,knight=(Math.abs(dx)===1&&Math.abs(dy)===2)||(Math.abs(dx)===2&&Math.abs(dy)===1);
+ const c=`rgba(${rgb},${op})`,w=.2,hl=.42,hw=.5;
+ let pts;if(knight){const mx=Math.abs(dy)===2?x1:x2,my=Math.abs(dy)===2?y2:y1;pts=[[x1,y1],[mx,my],[x2,y2]];}else pts=[[x1,y1],[x2,y2]];
+ const n=pts.length,[px,py]=pts[n-2],L=Math.hypot(x2-px,y2-py),ux=(x2-px)/L,uy=(y2-py)/L;
+ // start a little off the centre, stop where the head begins
+ const s0=pts[0],s1=pts[1],L0=Math.hypot(s1[0]-s0[0],s1[1]-s0[1]);if(!knight||L0>0){const k=Math.min(.24,L0*.4);pts[0]=[s0[0]+(s1[0]-s0[0])/L0*k,s0[1]+(s1[1]-s0[1])/L0*k];}
+ const tip=[x2-ux*.1,y2-uy*.1],base=[tip[0]-ux*hl,tip[1]-uy*hl];pts[n-1]=base;
+ const d="M"+pts.map(p=>p[0].toFixed(3)+" "+p[1].toFixed(3)).join(" L");
+ const head=`${tip[0]},${tip[1]} ${base[0]-uy*hw/2},${base[1]+ux*hw/2} ${base[0]+uy*hw/2},${base[1]-ux*hw/2}`;
+ return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter" stroke-linecap="butt"/><polygon points="${head}" fill="${c}"/>`;}
+function uaPaint(){const bd=boardEl;if(!bd)return;const old=bd.querySelector(".uov");if(old)old.remove();
+ bd.querySelectorAll(".sq.uam,.sq.pmsq").forEach(s=>{s.classList.remove("uam","pmsq");s.style.removeProperty("--uam");});
+ for(const [i,m] of UA.marks){const s=bd.querySelector(`.sq[data-i="${i}"]`);if(s){s.classList.add("uam");s.style.setProperty("--uam",`rgba(${UA_SQ[m]},.82)`);}}
+ for(const i of [PM.from,PM.to,PM.sel]){if(i<0)continue;const s=bd.querySelector(`.sq[data-i="${i}"]`);if(s)s.classList.add("pmsq");}
+ let g="";for(const [k,m] of UA.arrows){const [a,b]=k.split("-").map(Number);g+=uaArrowSvg(a,b,UA_COL[m],.82);}
+ if(UA.prev&&UA.prev.a!==UA.prev.b)g+=uaArrowSvg(UA.prev.a,UA.prev.b,UA_COL[UA.prev.m],.55);
+ if(!g)return;bd.insertAdjacentHTML("beforeend",`<svg class="uov" viewBox="0 0 8 8" aria-hidden="true">${g}</svg>`);}
+function uaClear(){if(!UA.arrows.size&&!UA.marks.size)return false;UA.arrows.clear();UA.marks.clear();uaPaint();return true;}
+function pmClear(){const had=PM.from>=0||PM.sel>=0;PM.sel=PM.from=PM.to=-1;PM.drag=null;if(had)uaPaint();return had;}
+function pmTargets(from){const h=human(),s={...S,turn:h,ep:null};try{return legal(s,from).map(m=>m.to);}catch(e){return [];}}
+function pmSet(from,to){if(from<0||to<0||from===to||!pmTargets(from).includes(to)){PM.sel=-1;uaPaint();return;}PM.from=from;PM.to=to;PM.sel=-1;uaPaint();}
+boardEl.addEventListener("contextmenu",e=>e.preventDefault());
+boardEl.addEventListener("pointerdown",e=>{
+ if(e.button===2){e.preventDefault();e.stopImmediatePropagation();pmClear();const i=sqAt(e.clientX,e.clientY);UA.rs=i;UA.prev=i>=0?{a:i,b:i,m:uaMod(e)}:null;return;}
+ if(e.button!==0)return;
+ uaClear();
+ if(!pmOK()){if(PM.from>=0||PM.sel>=0)pmClear();return;}
+ // premove: the bot is thinking, so the normal handler ignores the click. Take it here.
+ e.stopImmediatePropagation();const i=sqAt(e.clientX,e.clientY);if(i<0)return;const p=S.b[i];
+ if(PM.sel>=0&&i!==PM.sel&&!(p&&col(p)===human())){pmSet(PM.sel,i);return;}
+ if(p&&col(p)===human()){PM.from=PM.to=-1;PM.sel=i;PM.drag={from:i,x:e.clientX,y:e.clientY};uaPaint();return;}
+ pmClear();
+},true);
+addEventListener("pointermove",e=>{if(UA.prev&&(e.buttons&2)){const i=sqAt(e.clientX,e.clientY);if(i>=0&&i!==UA.prev.b){UA.prev.b=i;uaPaint();}}});
+addEventListener("pointerup",e=>{
+ if(e.button===2&&UA.prev){const a=UA.prev.a,i=sqAt(e.clientX,e.clientY),b=i>=0?i:UA.prev.b,m=UA.prev.m;UA.prev=null;
+  if(a>=0&&b>=0){if(a===b){if(UA.marks.get(a)===m)UA.marks.delete(a);else UA.marks.set(a,m);}else{const k=a+"-"+b;if(UA.arrows.get(k)===m)UA.arrows.delete(k);else UA.arrows.set(k,m);}}
+  uaPaint();return;}
+ if(e.button===0&&PM.drag){const d=PM.drag;PM.drag=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>6){const i=sqAt(e.clientX,e.clientY);if(i>=0&&i!==d.from)pmSet(d.from,i);}}
+},true);
+function pmFire(){if(PM.from<0)return;if(!vsBot()||botTurn()||outcome().over)return;const from=PM.from,to=PM.to;PM.from=PM.to=PM.sel=-1;
+ const ms=legal(S,from).filter(m=>m.to===to);if(!ms.length){uaPaint();return;}const mv=ms.find(m=>m.promo==="Q")||ms[0];
+ if(typeof hackAllow==="function"&&!hackAllow(mv)){render();return;}doMove(mv);}
+{const _dm=doMove;doMove=function(m){const r=_dm.apply(this,arguments);if(PM.from>=0)setTimeout(pmFire,40);return r;};}
+{const _r=render;render=function(){const o=_r.apply(this,arguments);try{let k="";try{const c=cur();k=c.b.join()+c.turn;}catch(_){}if(k!==UA.key){UA.key=k;UA.arrows.clear();UA.marks.clear();}if((PM.from>=0||PM.sel>=0)&&!pmLive())pmClear();uaPaint();}catch(e){}return o;};}
 boardEl.addEventListener("pointermove",e=>{
 if(!drag)return;
 if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){drag.moved=true;const p=cur().b[drag.from],g=$("ghost");g.className="pz pz-"+p+" ghost";g.textContent="";const gs=boardEl.clientWidth/8*1.08;g.style.width=gs+"px";g.style.height=gs+"px";g.style.display="block";render();}
